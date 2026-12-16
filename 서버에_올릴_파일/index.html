@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-pwa-build="20261211-base-11" data-skin="a" data-bulletin-release="1797251549952" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="bulletin-pwa-recovery">(function() {
+<html data-pwa-build="20261211-base-12" data-skin="a" data-bulletin-release="1797405786343" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="bulletin-pwa-recovery">(function() {
   if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
   const root = new URL("./", location.href), worker = new URL("sw.js", root);
   const current = document.documentElement.getAttribute("data-bulletin-release") + ":" + document.documentElement.getAttribute("data-pwa-build");
@@ -1062,6 +1062,20 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
                 </div>
             </details>
             <details class="admin-only adm-sec ">
+                <summary><span class="adm-ic"><i class="fa-solid fa-print"></i></span><span class="adm-tt"><b>순서지 인쇄</b><small>현장에서 나눠 줄 소책자 · A4 가로 4면</small></span><span class="adm-chev"></span></summary>
+                <div class="adm-body">
+<div class="card admin-only">
+                <div class="card-header"><i class="fa-solid fa-print"></i> 이번 주 순서지 만들기</div>
+                <p style="font-size:12.5px; color:var(--text-muted); line-height:1.7; margin-bottom:12px;">예배 순서 · 성경 본문 · 설교 노트 · 나눔 질문 · 찬양 악보 · 교회 소식을 한 권의 순서지로 자동 편집합니다. A4 가로 용지 2장을 앞뒤로 인쇄해 반으로 접으면 8쪽 소책자가 됩니다. 컴퓨터에서 사용해 주세요.</p>
+                <label class="form-label" style="font-size:12px;">표지 제목에서 색을 넣을 부분 (비우면 마지막 낱말, '없음'이라고 쓰면 색 없음)</label>
+                <input type="text" id="input-handoutAccent" class="admin-box" placeholder="예: 바라보라" oninput="saveData('handoutAccent', this.value)">
+                <button onclick="openHandout()" class="action-btn btn-primary" style="background: var(--primary-navy); display: flex; align-items: center; justify-content: center; gap: 8px; width:100%;">
+                    <i class="fa-solid fa-print"></i> 순서지 미리보기 · 인쇄
+                </button>
+            </div>
+                </div>
+            </details>
+            <details class="admin-only adm-sec ">
                 <summary><span class="adm-ic"><i class="fa-solid fa-box-archive"></i></span><span class="adm-tt"><b>주보 보관</b><small>새 주보를 만들기 전 이력에 저장</small></span><span class="adm-chev"></span></summary>
                 <div class="adm-body">
 <div class="card admin-only" style="border: 2px solid var(--point-red); background: #FFF5F5;">
@@ -1379,6 +1393,274 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
 </div>
      
 
+<script type="text/plain" id="handoutCss">@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#e8e8ed;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;word-break:keep-all}
+:root{--ac:#1F55A8;--ink:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--bl:#4F8FD6}
+.bar{position:sticky;top:0;z-index:9;background:rgba(251,251,253,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bar b{font-size:16px;font-weight:800}.bar span{font-size:13px;color:var(--sub);line-height:1.6;flex:1;min-width:260px}
+.bar button{font:inherit;font-size:15px;font-weight:700;border:0;background:var(--ink);color:#fff;padding:11px 22px;border-radius:980px;cursor:pointer}
+.wrap{padding:22px 0 60px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.cap{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:6px;text-align:center}
+.side{width:297mm;height:210mm;display:flex;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.14);zoom:.82}
+.pg{width:148.5mm;height:210mm;padding:12mm 11mm 9mm;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fff;font-size:13px}
+.pg+.pg{border-left:1px dashed #e5e5ea}
+.hd{display:flex;align-items:center;justify-content:space-between;height:26px;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:14px;flex:none}
+.hd .logo{width:auto;display:block}.cname{font-weight:800;font-size:13px}
+.hl{font-size:11.5px;font-weight:600;color:var(--sub);letter-spacing:.2px}
+.ft{flex:none;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--sub);border-top:1px solid var(--line);padding-top:7px;margin-top:10px}
+.ft .pn{font-weight:700;color:var(--ink)}
+.bd{flex:1;min-height:0;display:flex;flex-direction:column}
+.sec-l{font-size:10.5px;font-weight:800;letter-spacing:2.2px;color:var(--ac);margin-bottom:7px;flex:none}
+.sec-l.nv{color:#1E1F4B}
+.cover{padding-top:11mm}
+.cv-top{display:flex;align-items:center;justify-content:space-between;flex:none}
+.cv-top .hl{font-size:12px}
+.cv-date{margin-top:34px;font-size:14px;font-weight:500;color:var(--sub);flex:none}
+.cv-title{margin:9px 0 0;font-size:35px;line-height:1.2;font-weight:800;letter-spacing:-1.3px;max-height:150px;overflow:hidden;flex:none}
+.cv-title em{font-style:normal;color:var(--ac)}
+.cv-ref{margin-top:12px;font-size:13px;color:var(--sub);flex:none}
+.cv-ord{margin-top:22px;flex:1;min-height:0;display:flex;flex-direction:column}
+.ord{flex:1;min-height:0;overflow:hidden;border-top:2px solid var(--ink);font-size:15px}
+.or{display:flex;gap:16px;padding:.62em 0;border-bottom:1px solid var(--line)}
+.ok{width:5.4em;flex:none;font-size:.83em;font-weight:500;color:var(--sub);padding-top:.2em}
+.ov{flex:1;font-weight:500;line-height:1.55}
+.ov small{display:block;font-size:.82em;color:var(--sub);font-weight:400;margin-top:.1em}
+.svc{flex:none;margin-top:12px;display:flex;gap:10px;padding:11px 14px;background:#f5f5f7;border-radius:14px}
+.svc div{flex:1}.svc small{display:block;font-size:10px;color:var(--sub);font-weight:500}.svc b{font-size:12.5px;font-weight:700;line-height:1.35;display:block;margin-top:2px}
+.sc-h{margin:0 0 12px;font-size:23px;font-weight:800;letter-spacing:-.8px;line-height:1.3;flex:none}
+.sc-h small{font-size:12px;font-weight:500;color:var(--sub);letter-spacing:0;margin-left:6px}
+.verses{flex:1;min-height:0;overflow:hidden;font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo","Apple Myungjo","Batang",serif;font-size:15px;line-height:1.85}
+.verses p{margin:0 0 .6em}.verses b{font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:.74em;font-weight:700;color:var(--ac);margin-right:.5em;vertical-align:.12em}
+.box{display:flex;flex-direction:column;min-height:0}
+.box+.box{margin-top:14px}
+.nb{flex:1;min-height:0;overflow:hidden;border-top:2px solid var(--ink);padding-top:9px;font-size:13px;line-height:1.75;font-family:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo","Apple Myungjo","Batang",serif}
+.nb.ruled{padding-top:0;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--line) 27px,var(--line) 28px);background-position:0 0}
+.pg.sp{padding:9mm 9mm 8mm}
+.cf-p{margin:0 0 10px;font-size:12.5px;color:var(--sub);line-height:1.6;flex:none}
+.cf-ban{flex:none;background:#f5f5f7;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.7}.cf-ban b{color:var(--ac);font-size:11px;margin-right:6px}
+.cf-name{flex:none;display:flex;align-items:flex-end;gap:8px;margin:14px 0 6px;font-size:12.5px}.cf-name i{flex:1;border-bottom:1px solid var(--ink);height:20px;display:block}
+.cf-l{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#1E1F4B;margin-bottom:6px}.cf-name .cf-l{margin:0}
+.cf-f{display:flex;flex-direction:column;min-height:0;margin-top:10px}
+.sc{align-items:center;justify-content:flex-start;gap:14px}
+.sc img{display:block;height:auto}
+.nws{flex:1;min-height:0;overflow:hidden;border-top:2px solid var(--ink);padding-top:10px;font-size:13px;line-height:1.55}
+.lk{flex:none;margin-top:8px;font-size:11px;color:var(--sub)}.lk b{color:var(--ink)}
+.nw-head{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:.45em;margin-top:1em;margin-bottom:.25em;font-weight:700;line-height:1.5}
+.nw-head:first-child{margin-top:0}
+.nw-num{color:var(--ac);font-weight:800;min-width:1.1em}
+.nw-sub{display:grid;grid-template-columns:.7em minmax(0,1fr);margin-left:1.55em;margin-bottom:.1em;font-weight:400;color:#3a3a3c}
+.nw-sub-mark{color:var(--sub)}
+.nw-p{margin-bottom:.3em}
+.nw-head2{margin-left:1.55em;margin-top:.5em}.nw-head2 .nw-num{color:var(--bl);font-weight:800}.nw-sub2{margin-left:3.1em}
+.ol-item{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:.4em;margin-bottom:.5em}
+.ol-mark{color:var(--ac);font-weight:700;font-size:.82em;padding-top:.28em;min-width:1.1em;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.ol-p{margin-bottom:.35em}.ol-gap{margin-top:.9em}
+.ol-item2{margin-left:1.4em;margin-bottom:.4em}.ol-item2 .ol-mark{color:var(--bl)}.ol-item2 .ol-body{font-weight:700}
+.nw{white-space:nowrap}
+@media print{
+ body{background:#fff}.bar,.cap{display:none}.wrap{padding:0;gap:0;display:block}
+ .side{zoom:1;box-shadow:none;break-after:page;page-break-after:always}
+ .side:last-child{break-after:auto;page-break-after:auto}
+ .pg+.pg{border-left:0}
+}
+
+:root{--f-title:"Gaegu","Gowun Batang","Noto Serif KR",serif;--f-head:"Hi Melody","Gaegu","Noto Sans KR",sans-serif;--f-pen:"Nanum Pen Script","Gaegu",cursive;--f-bat:"Gowun Batang","Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo","Apple Myungjo","Batang",serif}
+.sec-l{font-family:var(--f-head);font-size:17px;font-weight:400;letter-spacing:.2px;color:var(--ac);margin-bottom:5px}
+.sec-l.nv{color:#1E1F4B}
+.hl{font-family:var(--f-head);font-size:14px;font-weight:400;letter-spacing:.3px}
+.cover{padding-top:11mm}
+.cv-date{margin-top:20px;font-family:var(--f-pen);font-size:25px;color:var(--ac);line-height:1}
+.cv-title{margin:6px 0 0;font-family:var(--f-title);font-size:46px;line-height:1.12;font-weight:700;letter-spacing:-1px;max-height:112px;overflow:hidden;flex:none}
+.cv-ref{margin-top:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;flex:none;gap:10px}
+.cv-ref .rf{font-family:var(--f-bat);font-size:17px;font-weight:700}.cv-ref .rf small{font-size:11px;font-weight:400;color:var(--sub);margin-left:4px}
+.cv-ref .pc{font-family:var(--f-head);font-size:14px;color:var(--sub);white-space:nowrap}
+.verses{font-family:var(--f-bat);font-size:16.5px;line-height:1.8}
+.nb{font-family:var(--f-bat)}
+.cover .ft{font-size:9.5px}
+.grid{display:flex;gap:10px;justify-content:center;align-items:flex-start;width:100%}
+.gc{display:flex;flex-direction:column;gap:10px;align-items:center}
+.nws{column-count:2;column-gap:20px;font-size:12.5px;line-height:1.5;flex:1;min-height:0}
+.nws .nw-head{break-inside:avoid}
+.cf{flex:none;margin-top:10px;padding-top:9px;border-top:2px solid var(--ink)}
+.cf-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.cf-h small{font-size:10.5px;color:var(--sub)}
+.cf-name{display:flex;align-items:flex-end;gap:8px;margin:2px 0 8px;font-size:11px}.cf-name i{flex:1;border-bottom:1px solid var(--ink);height:18px;display:block}
+.cf-l{font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:#1E1F4B}.cf-name .cf-l{margin:0}
+.cf-r{border-top:0!important;padding-top:0!important;margin:3px 0 8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 23px,var(--line) 23px,var(--line) 24px)!important}
+.cf-p{font-size:10px;color:var(--sub)}
+
+.nwg{margin-bottom:.9em}.nw-head,.nw-head2{break-after:avoid}.nwg .nw-head:first-child{margin-top:0}
+
+.nz .side{zoom:1!important}
+
+.sc{align-items:stretch}
+.grid{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;gap:0}
+.grid.two{justify-content:space-between}
+.grid.two .gc+.gc{padding-left:0;border-left:0}
+.gc{justify-content:space-between;align-items:center}
+.grid:not(.two) .gc{justify-content:flex-start}
+.grid.two::before{content:"";order:1;width:1px;background:var(--line);margin:0 2px}
+.grid.two .gc:first-child{order:0}.grid.two .gc:last-child{order:2}
+
+.grid{align-items:flex-start!important;justify-content:center!important;gap:16px}
+.grid.two::before{display:none}
+.gc{justify-content:flex-start!important;align-items:center}
+.grid.two .gc+.gc{border-left:1px solid var(--line);padding-left:16px;margin-left:0}
+
+.verses p{display:grid;grid-template-columns:2.1em minmax(0,1fr);column-gap:.15em;align-items:baseline}.verses b{margin-right:0;text-align:right;padding-right:.35em;font-size:.82em;vertical-align:baseline}
+
+.sg{display:flex;flex-direction:column;gap:0}.gc{gap:10px!important;align-items:flex-start!important}
+.sn{height:18px;display:flex;align-items:center}.sn i{font-style:normal;width:15px;height:15px;border-radius:8px;background:var(--ac);color:#fff;font-size:9.5px;font-weight:700;text-align:center;line-height:15px;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.sg img{display:block}
+
+.ln{height:28px;border-bottom:1px solid #b9c2d0}
+.cf-r{margin:2px 0 8px!important;background:none!important;border:0!important;height:auto!important}
+.cf-r .ln{height:24px}
+.nb.ruled{background:none!important;overflow:hidden}
+
+:root{--rd:#D2382F}
+.cv-title em{color:var(--rd)!important}
+.nb .ol-mark{color:var(--rd)}.nb .ol-item2 .ol-mark{color:var(--bl)}
+.nb .ol-item:not(.ol-item2) .ol-body{font-weight:700}
+.nws .nw-num{color:var(--rd)}.nws .nw-head2 .nw-num{color:var(--bl)}
+.sn i{background:var(--rd)!important}
+.cf-h .sec-l{color:var(--rd)}
+.pg.sp{padding:6mm 6mm 5.5mm!important}
+.pg.sp .ft{margin-top:6px;padding-top:5px}
+.nb{font-size:14.5px;line-height:1.68}
+.nb.ruled{font-size:13px}
+
+.cf{border-top:0!important;padding-top:0!important;margin-top:8px!important}
+.cf-cut{display:flex;align-items:center;gap:8px;margin:0 0 9px;color:var(--sub);font-size:10px;letter-spacing:2px}
+.cf-cut i{flex:1;border-top:1.5px dashed #8a93a3;display:block;height:0}
+.cf-h small{font-size:10.5px;color:var(--sub)}
+</script>
+<script type="text/plain" id="handoutJs">(function(){
+var H=window.__H,root=document.getElementById("root");
+(function(){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Hi+Melody&family=Nanum+Pen+Script&family=Gowun+Batang:wght@400;700&display=swap";document.head.appendChild(l);})();
+
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function logo(h){return H.logo?'<img class="logo" style="height:'+h+'px" src="'+H.logo+'" alt="">':(H.churchName?'<span class="cname">'+E(H.churchName)+'</span>':'<span></span>');}
+function lines(n){var s='';for(var i=0;i<n;i++)s+='<div class="ln"></div>';return s;}
+function head(l){return '<div class="hd">'+logo(20)+'<span class="hl">'+E(l)+'</span></div>';}
+function foot(extra){return '<div class="ft"><span>'+E(extra||[H.dateText,H.churchName].filter(Boolean).join(" · "))+'</span><span class="pn">{n}</span></div>';}
+function page(cls,inner){return '<section class="pg '+(cls||"")+'">'+inner+'</section>';}
+function titleHtml(t){
+  t=String(t||"").trim();var a=String(H.titleAccent||"").trim();
+  if(a==="없음"||a==="-")return E(t);
+  var i=a?t.indexOf(a):-1;
+  if(i>=0)return E(t.slice(0,i))+"<em>"+E(a)+"</em>"+E(t.slice(i+a.length));
+  var w=t.split(/\s+/);if(w.length<2)return E(t);var last=w.pop();return E(w.join(" "))+" <em>"+E(last)+"</em>";
+}
+function svcLine(){return H.service.map(function(x){return (x.k?x.k+" ":"")+x.v;}).join("  ·  ");}
+/* 1면: 성경 본문 */
+function coverPage(){
+  var v=H.verses.map(function(x){return '<p>'+(x.n?'<b>'+E(x.n)+'.</b>':'<b></b>')+'<span>'+E(x.t)+'</span></p>';}).join("");
+  var ref=String(H.heading||"").split("|");
+  return page("cover",'<div class="cv-top">'+logo(28)+'<span class="hl">'+E(H.kind)+'</span></div>'+
+   '<div class="cv-date">'+E(H.dateText)+'</div><h1 class="cv-title" data-fit>'+titleHtml(H.title)+'</h1>'+
+   '<div class="cv-ref"><span class="rf">'+E(ref[0].trim())+(ref[1]?' <small>'+E(ref[1].trim())+'</small>':'')+'</span>'+(H.preacher?'<span class="pc">'+E(H.preacher)+'</span>':'')+'</div>'+
+   '<div class="verses" data-fit>'+v+'</div>'+foot(svcLine()||null));
+}
+/* 2면: 설교 노트 + 나눔 질문 */
+function notePage(){
+  function box(label,html,fl){return '<div class="box" style="flex:'+fl+'"><div class="sec-l">'+label+'</div><div class="nb'+(html?'':' ruled')+'" data-fit>'+html+'</div></div>';}
+  function sq(h){return String(h||"").replace(/margin-top:\s*[\d.]+em/g,"margin-top:1.1em");}
+  var nh=sq(H.noteHtml),qh=sq(H.questionsHtml);
+  var a=nh?nh.replace(/<[^>]*>/g,"").length+250:300,b=qh?qh.replace(/<[^>]*>/g,"").length+250:300;
+  return page("",head("설교 노트 · 나눔 질문")+'<div class="bd">'+box("설교 노트",nh,a/100)+box("소그룹 나눔 질문",qh,b/100)+'</div>'+foot());
+}
+function memoPage(){
+  return page("",head("메모")+'<div class="bd"><div class="sec-l">메모</div><div class="nb ruled" style="flex:1"></div></div>'+foot());
+}
+/* 4면: 교회 소식(절반) + 마음으로 드리는 고백(절반) */
+function groupNews(html){
+  var d=document.createElement("div");d.innerHTML=html;var out=document.createElement("div"),cur=null;
+  [].slice.call(d.children).forEach(function(el){
+    var h1=/\bnw-head\b/.test(el.className)&&!/nw-head2/.test(el.className);
+    if(h1||!cur){cur=document.createElement("div");cur.className="nwg";out.appendChild(cur);}
+    cur.appendChild(el);
+  });
+  return out.innerHTML;
+}
+function newsPage(){
+  var ref=String(H.heading||"").split("|")[0].trim();
+  var lk=H.homepage?'<div class="lk">홈페이지 <b>'+E(H.homepage.replace(/^https?:\/\//,"").replace(/\/$/,""))+'</b></div>':'';
+  return page("",head("교회 소식")+'<div class="bd"><div class="sec-l">교회 소식</div><div class="nws" data-fit>'+groupNews(H.newsHtml)+'</div>'+lk+
+   '<div class="cf"><div class="cf-cut"><i></i><span>절취선</span><i></i></div><div class="cf-h"><span class="sec-l" style="margin:0">마음으로 드리는 고백</span><small>오늘 받은 은혜와 기도 제목을 기록해서 제출해주세요.</small></div>'+
+   '<div class="cf-name"><span class="cf-l">이름</span><i></i><span class="cf-l">목장·셀</span><i></i></div>'+
+   '<div class="cf-l">은혜와 깨달음</div><div class="cf-r">'+lines(4)+'</div>'+
+   '<div class="cf-l">기도 제목</div><div class="cf-r">'+lines(4)+'</div></div></div>'+foot());
+}
+function loadImg(src){return new Promise(function(res){var i=new Image();i.onload=function(){res({src:src,w:i.naturalWidth||1,h:i.naturalHeight||1});};i.onerror=function(){res(null);};i.src=src;});}
+function probe(){
+  var d=document.createElement("div");d.style.cssText="position:absolute;left:-9999px;top:0";
+  d.innerHTML=page("sp",'<div class="bd"></div>'+foot());document.body.appendChild(d);
+  var b=d.querySelector(".bd"),r={w:b.clientWidth,h:b.clientHeight};document.body.removeChild(d);return r;
+}
+var GAP=10,EX=18,CG=26;
+function layout(imgs,W,Hh){
+  var n=imgs.length;
+  imgs.forEach(function(im,i){im.no=i+1;});
+  function k(l){var s=0;l.forEach(function(im){s+=im.h/im.w;});return s;}
+  function fixed(l){return (l.length-1)*GAP+l.length*EX;}
+  function single(){var kk=k(imgs),w=Math.min(W,Math.floor((Hh-fixed(imgs))/kk));return {cols:[{list:imgs,w:w}],w:w,multi:n>1};}
+  var best=single();
+  if(n>=2){
+    var any=null,ord=null,cw=Math.floor((W-CG)/2);
+    for(var mask=1;mask<(1<<n)-1;mask++){
+      var A=[],B=[];imgs.forEach(function(im,i){((mask>>i)&1?B:A).push(im);});
+      var w=Math.min(cw,Math.floor((Hh-fixed(A))/k(A)),Math.floor((Hh-fixed(B))/k(B)));
+      var r={cols:[{list:A,w:w},{list:B,w:w}],w:w,multi:true};
+      if(!any||w>any.w)any=r;
+      var o=true,seen=false;for(var i=0;i<n;i++){var inB=(mask>>i)&1;if(inB)seen=true;else if(seen)o=false;}
+      if(o&&(!ord||w>ord.w))ord=r;
+    }
+    var two=ord&&ord.w>=any.w*.95?ord:any;
+    if(two.w>best.w*1.12)best=two;
+  }
+  return best;
+}
+function scorePage(lay){
+  var cols=lay.cols.map(function(c){return '<div class="gc" style="width:'+c.w+'px">'+c.list.map(function(i){return '<div class="sg">'+(lay.multi?'<div class="sn"><i>'+i.no+'</i></div>':'')+'<img src="'+i.src+'" style="width:'+c.w+'px"></div>';}).join("")+'</div>';}).join("");
+  return page("sp",'<div class="bd sc"><div class="grid'+(lay.cols.length>1?' two':'')+'">'+cols+'</div></div>'+foot());
+}
+function scorePages(imgs,m){
+  if(!imgs.length)return [];
+  if(imgs.length<=4)return [scorePage(layout(imgs,m.w,m.h))];
+  var last=imgs[imgs.length-1],rest=imgs.slice(0,-1);
+  return [scorePage(layout(rest,m.w,m.h)),scorePage(layout([last],m.w,m.h))];
+}
+function fit(el){
+  var fs=parseFloat(getComputedStyle(el).fontSize),min=Math.max(6.5,fs*.5);
+  function over(){return el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1;}
+  while(over()&&fs>min){fs-=.25;el.style.fontSize=fs+"px";}
+}
+Promise.all((H.sheets||[]).map(loadImg)).then(function(imgs){
+  imgs=imgs.filter(Boolean);
+  var m=probe(),before=[coverPage(),notePage()],after=[newsPage()];
+  var pages=before.concat(scorePages(imgs,m));
+  var total=Math.ceil((pages.length+after.length)/4)*4;
+  while(pages.length+after.length<total)pages.push(memoPage());
+  pages=pages.concat(after);
+  var n=pages.length,out="";
+  function P(i){return pages[i-1].replace("{n}",i);}
+  for(var k=0;k<n/4;k++){
+    out+='<div><div class="cap">'+(2*k+1)+'면 · 용지 '+(k+1)+' 앞면</div><div class="side">'+P(n-2*k)+P(2*k+1)+'</div></div>';
+    out+='<div><div class="cap">'+(2*k+2)+'면 · 용지 '+(k+1)+' 뒷면</div><div class="side">'+P(2*k+2)+P(n-2*k-1)+'</div></div>';
+  }
+  root.innerHTML='<div class="bar"><b>순서지 미리보기</b><span>인쇄 창에서 <b>용지 A4 · 가로 · 양면 인쇄(짧은 가장자리로 넘김) · 배율 100% · 여백 없음 · 배경 그래픽 켜기</b>로 맞추세요. 인쇄한 뒤 용지를 가운데로 반 접으면 '+n+'쪽 소책자가 됩니다.</span><button onclick="window.print()">인쇄하기</button></div><div class="wrap">'+out+'</div>';
+  function run(){document.body.classList.add("nz");[].forEach.call(document.querySelectorAll(".nb.ruled"),function(e){e.innerHTML="";e.innerHTML=lines(Math.max(1,Math.floor(e.clientHeight/28)));});[].forEach.call(document.querySelectorAll("[data-fit]"),function(e){e.style.fontSize="";});[].forEach.call(document.querySelectorAll("[data-fit]"),fit);document.body.classList.remove("nz");window.__handoutReady=true;}window.__fitAll=run;
+  var sample=(H.title||"")+(H.heading||"")+"가나다라 주일 예배";
+  var fams=['700 40px "Gaegu"','20px "Hi Melody"','22px "Nanum Pen Script"','16px "Gowun Batang"'];
+  var loads=fams.map(function(f){return document.fonts?document.fonts.load(f,sample).catch(function(){}):0;});
+  var tm=null;
+  if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){clearTimeout(tm);tm=setTimeout(run,80);});
+  Promise.race([Promise.all(loads),new Promise(function(r){setTimeout(r,3000);})]).then(run,run);
+});
+})();
+</script>
 <script>var _a, _b;
 const bulletinStorage = (() => {
   const large = /* @__PURE__ */ new Set(["dasibon_musicSheets", "dasibon_bulletinHistory"]);
@@ -1545,7 +1827,7 @@ let currentViewerList = [];
 let currentViewerIdx = 0;
 let currentNavPage = 0;
 let isHistoryView = false;
-const store = /*STORE_START*/{"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797251549952,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797251549952,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
+const store = /*STORE_START*/{"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797405786343,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797405786343,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
 (function inflateImagePool(s) {
   var _a2;
   const pool = Array.isArray(s.imagePool) ? s.imagePool : null;
@@ -1698,6 +1980,7 @@ function loadStorage() {
       "serviceInfo",
       "churchNews",
       "bulletinDate",
+      "handoutAccent",
       "biblePassage",
       "bibleHeading",
       "sermonTitle",
@@ -2015,6 +2298,7 @@ function initValues() {
   document.getElementById("input-fridayNotice").value = store.fridayNotice;
   fillBtnInputs();
   document.getElementById("input-bulletinDate").value = store.bulletinDate;
+  { const _ha = document.getElementById("input-handoutAccent"); if (_ha) _ha.value = store.handoutAccent || ""; }
   migrateBible();
   document.getElementById("input-bibleHeading").value = store.bibleHeading;
   document.getElementById("input-biblePassage").value = store.biblePassage;
@@ -2277,6 +2561,57 @@ function submitCellRequest() {
   document.getElementById("customVisDate").value = "";
   renderCellRequestList();
   alert("\uC791\uC131\uD558\uC2E0 \uD76C\uB9DD \uC77C\uC815 \uC2E0\uCCAD\uC11C\uAC00 \uBAA9\uC0AC\uB2D8\uAED8 \uC815\uC0C1\uC801\uC73C\uB85C \uC81C\uCD9C\uB418\uC5C8\uC2B5\uB2C8\uB2E4.");
+}
+function handoutData() {
+  const S = store, esc = escapeHtml;
+  const pd = typeof parseDateSafe === "function" ? parseDateSafe(S.bulletinDate) : new Date(S.bulletinDate);
+  const ok = pd && !isNaN(pd), dow = ok ? pd.getDay() : -1;
+  const bible = splitBible(S), verses = []; let cur = null;
+  String(bible.body || "").split("\n").forEach((line) => {
+    const m = /^\s*(\d+)[.．절)]\s*(.*)$/.exec(line);
+    if (m) { cur = { n: m[1], t: m[2] }; verses.push(cur); }
+    else if (line.trim()) { if (cur) cur.t += " " + line.trim(); else verses.push({ n: "", t: line.trim() }); }
+  });
+  const steps = [];
+  String(S.worshipOrder || "").replace(/\r\n?/g, "\n").split("\n").forEach((line) => {
+    const m = /^\s*[*•]\s*(.+)$/.exec(line);
+    if (m) {
+      const t = m[1].trim(), lead = (/\((.*?)\)\s*$/.exec(t) || [])[1] || "";
+      steps.push({ title: t.replace(/\s*\(.*?\)\s*$/, ""), lead: lead, detail: [] });
+    } else if (line.trim() && steps.length && !/^\s*</.test(line)) steps[steps.length - 1].detail.push(line.trim().replace(/^[:：]\s*/, ""));
+  });
+  const service = [];
+  String(S.serviceInfo || "").replace(/\r\n?/g, "\n").split("\n").forEach((line) => {
+    const t = line.trim(); if (!t || /^\(.*\)$/.test(t)) return;
+    const i = t.search(/\s*[:：]\s*/);
+    if (i > 0) service.push({ k: t.slice(0, i).trim(), v: t.slice(i).replace(/^\s*[:：]\s*/, "").trim() });
+    else service.push({ k: "", v: t });
+  });
+  const tmp = document.createElement("div");
+  renderNewsText(tmp, S.churchNews); const newsHtml = tmp.innerHTML;
+  const noteHtml = String(S.summary || "").trim() ? (renderOutlinedText(tmp, S.summary), tmp.innerHTML) : "";
+  const questionsHtml = String(S.questions || "").trim() ? (renderOutlinedText(tmp, S.questions), tmp.innerHTML) : "";
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    logo: S.logoData || "", churchName: String(S.churchName || "").trim(),
+    dateText: ok ? pd.getFullYear() + "년 " + (pd.getMonth() + 1) + "월 " + pd.getDate() + "일" : "",
+    kind: dow === 0 ? "주일 예배 순서지" : dow === 5 ? "금요 기도회 순서지" : "주보 순서지",
+    title: S.sermonTitle || "", heading: bible.heading || "", preacher: S.preacher || "",
+    verses: verses, steps: steps, orderRaw: S.worshipOrder || "", service: service,
+    noteHtml: noteHtml, questionsHtml: questionsHtml, newsHtml: newsHtml,
+    sheets: (S.musicSheets || []).filter(Boolean), homepage: S.homepageLink || "",
+    titleAccent: S.handoutAccent || "",
+    accent: (cs.getPropertyValue("--accent") || "").trim() || "#D7322B"
+  };
+}
+function openHandout() {
+  const w = window.open("", "_blank");
+  if (!w) { alert("새 창이 막혔어요. 주소창 오른쪽의 팝업 차단을 허용한 뒤 다시 눌러 주세요."); return; }
+  const css = document.getElementById("handoutCss").textContent, js = document.getElementById("handoutJs").textContent;
+  const json = JSON.stringify(handoutData()).replace(/</g, "\\u003c");
+  w.document.open();
+  w.document.write("<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>순서지 " + escapeHtml(store.bulletinDate || "") + "</title><style>" + css + "</style></head><body><div id=\"root\"></div><scr" + "ipt>window.__H=" + json + ";</scr" + "ipt><scr" + "ipt>" + js + "</scr" + "ipt></body></html>");
+  w.document.close();
 }
 function downloadDeploymentFile() {
   store.deploymentTimestamp = Date.now();
