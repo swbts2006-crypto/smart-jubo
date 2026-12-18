@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-pwa-build="20261211-base-12" data-skin="a" data-bulletin-release="1797505270950" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="bulletin-pwa-recovery">(function() {
+<html data-pwa-build="20261211-base-12" data-skin="a" data-bulletin-release="1797580112959" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="bulletin-pwa-recovery">(function() {
   if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
   const root = new URL("./", location.href), worker = new URL("sw.js", root);
   const current = document.documentElement.getAttribute("data-bulletin-release") + ":" + document.documentElement.getAttribute("data-pwa-build");
@@ -823,8 +823,8 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
      
     <main class="app-content" id="appContentScrollBox">
         <div id="historyViewNagBanner" style="display: none; background: rgb(255, 245, 245); border: 1px solid rgb(254, 178, 178); padding: 12px; border-radius: 14px; margin-bottom: 16px; text-align: center; font-size: 13px; font-weight: 700; color: rgb(197, 48, 48); box-shadow: rgba(0, 0, 0, 0.02) 0px 4px 10px;">
-            ⚠️ 과거 주보 기록을 열람 중입니다.
-            <button onclick="exitHistoryMode()" style="margin-left:10px; background:var(--primary-navy); color:white; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">첫 화면으로 복귀</button>
+            <span id="historyNagText">⚠️ 과거 주보 기록을 열람 중입니다.</span>
+            <button id="historyNagBtn" onclick="exitHistoryMode()" style="margin-left:10px; background:var(--primary-navy); color:white; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">첫 화면으로 복귀</button>
         </div>
      
         <div id="panel-home" class="tab-panel active">
@@ -1069,6 +1069,24 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
                 <p style="font-size:12.5px; color:var(--text-muted); line-height:1.7; margin-bottom:12px;">성경 본문 · 설교 노트 · 나눔 질문 · 찬양 악보 · 교회 소식을 한 장의 순서지로 자동 편집합니다. A4 가로 용지 한 장을 양면(짧은 가장자리 넘김)으로 인쇄하면 4쪽 소책자가 됩니다. 컴퓨터에서 사용해 주세요.</p>
                 <label class="form-label" style="font-size:12px;">표지 제목에서 색을 넣을 부분 (비우면 마지막 낱말, '없음'이라고 쓰면 색 없음)</label>
                 <input type="text" id="input-handoutAccent" class="admin-box" placeholder="예: 바라보라" oninput="saveData('handoutAccent', this.value)">
+                <label class="form-label" style="font-size:12px; margin-top:10px;">표지 제목을 두 줄로 나눌 위치 (설교 제목을 입력한 뒤 고르세요 · 자동이면 글자 크기에 맞춰 저절로 나뉩니다)</label>
+                <select id="input-handoutBreak" class="admin-box" onchange="saveData('handoutBreak', this.value)"><option value="">자동</option></select>
+                <script>
+                (function(){
+                  function fill(){
+                    var sel=document.getElementById("input-handoutBreak"),ti=document.getElementById("input-sermonTitle");
+                    if(!sel||typeof store==="undefined")return;
+                    var t=String((ti&&ti.value)||store.sermonTitle||"").trim(),w=t.split(/\s+/).filter(Boolean),cur=store.handoutBreak||"",h='<option value="">자동</option>',ok=!cur;
+                    for(var i=1;i<w.length;i++){var a=w.slice(0,i).join(" "),b=w.slice(i).join(" ");if(a===cur)ok=true;h+='<option value="'+a.replace(/"/g,"&quot;")+'">'+a.replace(/</g,"&lt;")+'  /  '+b.replace(/</g,"&lt;")+'</option>';}
+                    sel.innerHTML=h;sel.value=ok?cur:"";
+                  }
+                  window.fillHandoutBreak=fill;
+                  document.addEventListener("input",function(e){if(e.target&&e.target.id==="input-sermonTitle")fill();});
+                  document.addEventListener("toggle",function(e){if(e.target&&e.target.classList&&e.target.classList.contains("adm-sec"))fill();},true);
+                  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("button[onclick*='openHandout']"))fill();},true);
+                  window.addEventListener("load",function(){setTimeout(fill,500);});
+                })();
+                </script>
                 <label class="form-label" style="font-size:12px; margin-top:10px;">쪽 순서 (1쪽 표지는 고정 · 한 번 정하면 계속 유지됩니다)</label>
                 <select id="input-handoutOrder" class="admin-box" onchange="saveData('handoutOrder', this.value)">
                     <option value="note,news,score">2쪽 설교 노트 · 3쪽 교회 소식과 고백 · 4쪽 찬양 악보</option>
@@ -1554,6 +1572,7 @@ body{background:#e8e8ed;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFo
 .pg{padding-bottom:5.5mm!important}
 .pg .ft,.cover .ft{font-size:10px!important;margin-top:6px!important;padding-top:5px!important;min-height:0}
 .pg.cover.long{padding-bottom:5.5mm!important}
+.pg,.pg.cover,.pg.sp,.pg.cover.long{padding-top:5.5mm!important}
 </script>
 <script type="text/plain" id="handoutJs">(function(){
 var H=window.__H,root=document.getElementById("root");
@@ -1567,10 +1586,24 @@ function foot(extra){return '<div class="ft"><span>'+E(extra||[H.dateText,H.chur
 function page(cls,inner){return '<section class="pg '+(cls||"")+'">'+inner+'</section>';}
 function titleHtml(t){
   t=String(t||"").trim();var a=String(H.titleAccent||"").trim();
-  if(a==="없음"||a==="-")return E(t);
-  var i=a?t.indexOf(a):-1;
-  if(i>=0)return E(t.slice(0,i))+"<em>"+E(a)+"</em>"+E(t.slice(i+a.length));
-  var w=t.split(/\s+/);if(w.length<2)return E(t);var last=w.pop();return E(w.join(" "))+" <em>"+E(last)+"</em>";
+  var s0=-1,s1=-1;
+  if(a!=="없음"&&a!=="-"){
+    var i=a?t.indexOf(a):-1;
+    if(i>=0){s0=i;s1=i+a.length;}
+    else{var m=/(\S+)\s*$/.exec(t);if(m&&/\s/.test(t.trim())){s0=m.index;s1=t.length;}}
+  }
+  function seg(f,e){
+    if(e<=f)return "";
+    var o="",x0=Math.max(f,s0),x1=Math.min(e,s1);
+    if(s0<0||x1<=x0)return E(t.slice(f,e));
+    return E(t.slice(f,x0))+"<em>"+E(t.slice(x0,x1))+"</em>"+E(t.slice(x1,e));
+  }
+  var br=String(H.titleBreak||"").trim();
+  if(br&&t.indexOf(br)===0&&t.length>br.length){
+    var rest=br.length;while(rest<t.length&&/\s/.test(t.charAt(rest)))rest++;
+    if(rest<t.length)return seg(0,br.length)+"<br>"+seg(rest,t.length);
+  }
+  return seg(0,t.length);
 }
 function svcLine(){return H.service.map(function(x){return (x.k?x.k+" ":"")+x.v;}).join("  ·  ");}
 /* 1면: 성경 본문 */
@@ -1612,7 +1645,8 @@ function newsPage(){
    '<div class="cf-l">은혜와 깨달음</div><div class="cf-r">'+lines(4)+'</div>'+
    '<div class="cf-l">기도 제목</div><div class="cf-r">'+lines(4)+'</div></div></div>'+foot());
 }
-function loadImg(src){return new Promise(function(res){var i=new Image();i.onload=function(){res({src:src,w:i.naturalWidth||1,h:i.naturalHeight||1});};i.onerror=function(){res(null);};i.src=src;});}
+function trimImg(i,src){try{var W=i.naturalWidth,H=i.naturalHeight,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(i,0,0);var d=x.getImageData(0,0,W,H).data,t=H,l=W,r=-1,bm=-1,y,xx,k;for(y=0;y<H;y++){for(xx=0;xx<W;xx++){k=(y*W+xx)*4;if(d[k]<238||d[k+1]<238||d[k+2]<238){if(y<t)t=y;if(y>bm)bm=y;if(xx<l)l=xx;if(xx>r)r=xx;}}}if(r<0)return null;var pd=Math.round(Math.max(W,H)*.008)+3;l=Math.max(0,l-pd);t=Math.max(0,t-pd);r=Math.min(W-1,r+pd);bm=Math.min(H-1,bm+pd);var w=r-l+1,h=bm-t+1;if(w*h>W*H*.97)return null;var c2=document.createElement("canvas");c2.width=w;c2.height=h;var x2=c2.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,w,h);x2.drawImage(c,l,t,w,h,0,0,w,h);return {src:c2.toDataURL("image/png"),w:w,h:h};}catch(e){return null;}}
+function loadImg(src){return new Promise(function(res){var i=new Image();i.onload=function(){var tr=trimImg(i,src);res(tr||{src:src,w:i.naturalWidth||1,h:i.naturalHeight||1});};i.onerror=function(){res(null);};i.src=src;});}
 function probe(){
   var d=document.createElement("div");d.style.cssText="position:absolute;left:-9999px;top:0";
   d.innerHTML=page("sp",'<div class="bd"></div>'+foot());document.body.appendChild(d);
@@ -1639,10 +1673,15 @@ function layout(imgs,W,Hh){
     var two=ord&&ord.w>=any.w*.95?ord:any;
     if(two.w>best.w*1.12)best=two;
   }
-  return best;
+  best.Hh=Hh;return best;
 }
 function scorePage(lay){
-  var cols=lay.cols.map(function(c){return '<div class="gc" style="width:'+c.w+'px">'+c.list.map(function(i){return '<div class="sg">'+(lay.multi?'<div class="sn"><i>'+i.no+'</i></div>':'')+'<img src="'+i.src+'" style="width:'+c.w+'px"></div>';}).join("")+'</div>';}).join("");
+  var STRETCH=1.12;
+  var cols=lay.cols.map(function(c){
+    var ks=0;c.list.forEach(function(i){ks+=i.h/i.w;});
+    var fx=(c.list.length-1)*GAP+c.list.length*(lay.multi?EX:0),base=ks*c.w,sf=1;
+    if(lay.Hh&&base>0){sf=Math.max(1,Math.min(STRETCH,(lay.Hh-fx-4)/base));}
+    return '<div class="gc" style="width:'+c.w+'px">'+c.list.map(function(i){return '<div class="sg">'+(lay.multi?'<div class="sn"><i>'+i.no+'</i></div>':'')+'<img src="'+i.src+'" style="width:'+c.w+'px;height:'+Math.floor(c.w*i.h/i.w*sf)+'px;object-fit:fill">'+'</div>';}).join("")+'</div>';}).join("");
   return page("sp",'<div class="bd sc"><div class="grid'+(lay.cols.length>1?' two':'')+'">'+cols+'</div></div>'+foot());
 }
 function scorePages(imgs,m){
@@ -1852,7 +1891,7 @@ let currentViewerList = [];
 let currentViewerIdx = 0;
 let currentNavPage = 0;
 let isHistoryView = false;
-const store = /*STORE_START*/{"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797505270950,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutOrder":"note,news,score","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797505270950,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
+const store = /*STORE_START*/{"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797580112959,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797580112959,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
 (function inflateImagePool(s) {
   var _a2;
   const pool = Array.isArray(s.imagePool) ? s.imagePool : null;
@@ -2006,6 +2045,7 @@ function loadStorage() {
       "churchNews",
       "bulletinDate",
       "handoutAccent",
+      "handoutBreak",
       "biblePassage",
       "bibleHeading",
       "sermonTitle",
@@ -2060,7 +2100,16 @@ function loadStorage() {
     bulletinStorage.setItem("dasibon_deploymentTimestamp", String(currentFileTimestamp));
   }
   const embeddedHistory = Array.isArray(store.bulletinHistory) ? [...store.bulletinHistory] : [];
-  const embeddedLatestDate = embeddedHistory.length > 0 ? embeddedHistory[0].date : "";
+  const pickTodayDate = (list) => {
+    if (!list.length) return "";
+    const nw = new Date(), tk = nw.getFullYear() * 10000 + (nw.getMonth() + 1) * 100 + nw.getDate();
+    const key = (h) => { const d = parseDateSafe(h.date); return isNaN(d) ? 0 : d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+    const sorted = [...list].sort((x, y) => key(y) - key(x));
+    let pick = sorted[0];
+    sorted.forEach((h) => { if (key(h) >= tk) pick = h; });
+    return pick.date;
+  };
+  const embeddedLatestDate = embeddedHistory.length > 0 ? pickTodayDate(embeddedHistory) : "";
   const embeddedCellRequests = Array.isArray(store.cellRequests) ? [...store.cellRequests] : [];
   const embeddedCellShares = Array.isArray(store.cellShares) ? [...store.cellShares] : [];
   for (let key in store) {
@@ -2091,9 +2140,12 @@ function loadStorage() {
   if (!Array.isArray(store.cellRequests)) store.cellRequests = [];
   if (!store.specialRecord || typeof store.specialRecord !== "object") store.specialRecord = { ...SPECIAL_DEFAULT };
   const localActiveDate = bulletinStorage.getItem("dasibon_bulletinDate");
-  const isNewDeploymentDistributed = embeddedLatestDate && localActiveDate !== embeddedLatestDate && localActiveDate !== "";
+  const lastTargetDate = bulletinStorage.getItem("dasibon_lastTargetDate");
+  const isNewDeploymentDistributed = embeddedLatestDate && localActiveDate !== "" && (lastTargetDate === null ? localActiveDate !== embeddedLatestDate : lastTargetDate !== embeddedLatestDate);
+  if (embeddedLatestDate) try { bulletinStorage.setItem("dasibon_lastTargetDate", embeddedLatestDate); } catch (e) {
+  }
   if (store.bulletinHistory.length > 0) {
-    const latest = store.bulletinHistory[0];
+    const latest = store.bulletinHistory.find((h) => h.date === embeddedLatestDate) || store.bulletinHistory.find((h) => h.date === pickTodayDate(store.bulletinHistory)) || store.bulletinHistory[0];
     if (localActiveDate === null || localActiveDate === "" || isNewDeploymentDistributed) {
       store.worshipOrder = latest.worshipOrder || "";
       store.serviceInfo = latest.serviceInfo || "";
@@ -2323,7 +2375,7 @@ function initValues() {
   document.getElementById("input-fridayNotice").value = store.fridayNotice;
   fillBtnInputs();
   document.getElementById("input-bulletinDate").value = store.bulletinDate;
-  { const _ha = document.getElementById("input-handoutAccent"); if (_ha) _ha.value = store.handoutAccent || ""; const _ho = document.getElementById("input-handoutOrder"); if (_ho) _ho.value = store.handoutOrder || "note,news,score"; }
+  { const _ha = document.getElementById("input-handoutAccent"); if (_ha) _ha.value = store.handoutAccent || ""; if (window.fillHandoutBreak) window.fillHandoutBreak(); const _ho = document.getElementById("input-handoutOrder"); if (_ho) _ho.value = store.handoutOrder || "note,news,score"; }
   migrateBible();
   document.getElementById("input-bibleHeading").value = store.bibleHeading;
   document.getElementById("input-biblePassage").value = store.biblePassage;
@@ -2380,9 +2432,20 @@ function updateViews() {
   renderOutlinedText(document.getElementById("view-summary"), store.summary || "");
   renderOutlinedText(document.getElementById("view-questions"), store.questions || "");
   document.getElementById("view-currentBadge").innerText = "\uC8FC\uBCF4 \uB0A0\uC9DC: " + store.bulletinDate;
+  if (window.fillHandoutBreak) window.fillHandoutBreak();
   const nagBanner = document.getElementById("historyViewNagBanner");
   if (nagBanner) {
     nagBanner.style.display = isHistoryView ? "block" : "none";
+    if (isHistoryView) {
+      const nd = parseDateSafe(store.bulletinDate), nt = /* @__PURE__ */ new Date();
+      const isFuture = !isNaN(nd) && (nd.getFullYear() * 10000 + nd.getMonth() * 100 + nd.getDate()) > (nt.getFullYear() * 10000 + nt.getMonth() * 100 + nt.getDate());
+      const nt1 = document.getElementById("historyNagText"), nb1 = document.getElementById("historyNagBtn");
+      if (nt1) nt1.textContent = isFuture ? "\uD83D\uDCC5 \uBBF8\uB9AC \uC900\uBE44\uD55C \uC608\uC815 \uC8FC\uBCF4\uB97C \uBBF8\uB9AC\uBCF4\uAE30 \uC911\uC785\uB2C8\uB2E4 (" + (nd.getMonth() + 1) + "/" + nd.getDate() + ")" : "\u26A0\uFE0F \uACFC\uAC70 \uC8FC\uBCF4 \uAE30\uB85D\uC744 \uC5F4\uB78C \uC911\uC785\uB2C8\uB2E4.";
+      if (nb1) nb1.textContent = isFuture ? "\uC624\uB298 \uC8FC\uBCF4\uB85C \uBCF5\uADC0" : "\uCCAB \uD654\uBA74\uC73C\uB85C \uBCF5\uADC0";
+      nagBanner.style.background = isFuture ? "rgb(239, 246, 255)" : "rgb(255, 245, 245)";
+      nagBanner.style.borderColor = isFuture ? "rgb(147, 197, 253)" : "rgb(254, 178, 178)";
+      nagBanner.style.color = isFuture ? "rgb(30, 64, 175)" : "rgb(197, 48, 48)";
+    }
   }
   const worshipCard = document.getElementById("worshipOrderCard");
   if (worshipCard) {
@@ -2626,6 +2689,7 @@ function handoutData() {
     noteHtml: noteHtml, questionsHtml: questionsHtml, newsHtml: newsHtml,
     sheets: (S.musicSheets || []).filter(Boolean), homepage: S.homepageLink || "",
     titleAccent: S.handoutAccent || "",
+    titleBreak: S.handoutBreak || "",
     pageOrder: S.handoutOrder || "note,news,score",
     accent: (cs.getPropertyValue("--accent") || "").trim() || "#D7322B"
   };
