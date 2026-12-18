@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-pwa-build="20261211-base-13" data-skin="a" data-bulletin-release="1797585227280" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="bulletin-pwa-recovery">(function() {
+<html data-pwa-build="20261211-base-14" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="bulletin-pwa-recovery">(function() {
   if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
   const root = new URL("./", location.href), worker = new URL("sw.js", root);
   const current = document.documentElement.getAttribute("data-bulletin-release") + ":" + document.documentElement.getAttribute("data-pwa-build");
@@ -1097,6 +1097,11 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
                     <option value="score,news,note">2쪽 찬양 악보 · 3쪽 교회 소식과 고백 · 4쪽 설교 노트</option>
                 </select>
                 <p style="font-size:11.5px; color:var(--text-muted); margin:6px 0 12px;">접은 책에서 2쪽과 3쪽은 펼쳤을 때 마주 보는 안쪽 면이고, 4쪽은 표지 뒤쪽 면입니다.</p>
+                <label class="form-label" style="font-size:12px; margin-top:10px;">인쇄 크기</label>
+                <select id="input-handoutSize" class="admin-box" onchange="saveData('handoutSize', this.value)">
+                    <option value="">A4 가로 한 장 앞뒤 · 4쪽 소책자 (접어서 사용)</option>
+                    <option value="A4">A4 세로 · 한 쪽씩 크게 (쪽마다 A4 한 장)</option>
+                </select>
                 <button onclick="openHandout()" class="action-btn btn-primary" style="background: var(--primary-navy); display: flex; align-items: center; justify-content: center; gap: 8px; width:100%;">
                     <i class="fa-solid fa-print"></i> 순서지 미리보기 · 인쇄
                 </button>
@@ -1573,6 +1578,11 @@ body{background:#e8e8ed;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFo
 .pg .ft,.cover .ft{font-size:10px!important;margin-top:6px!important;padding-top:5px!important;min-height:0}
 .pg.cover.long{padding-bottom:5.5mm!important}
 .pg,.pg.cover,.pg.sp,.pg.cover.long{padding-top:5.5mm!important}
+
+.a4s{width:210mm;height:297mm;overflow:hidden;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.14);zoom:.6}
+.a4s .pg{zoom:1.4141}
+.nz .a4s,.nz .a4s .pg{zoom:1!important}
+@media print{.a4s{zoom:1;box-shadow:none;break-after:page;page-break-after:always}.a4s:last-child{break-after:auto;page-break-after:auto}.wrap>div:last-child .a4s{break-after:auto;page-break-after:auto}}
 </script>
 <script type="text/plain" id="handoutJs">(function(){
 var H=window.__H,root=document.getElementById("root");
@@ -1702,17 +1712,21 @@ Promise.all((H.sheets||[]).map(loadImg)).then(function(imgs){
   if(ord.length!=3||["note","news","score"].some(function(k){return ord.indexOf(k)<0;}))ord=["note","news","score"];
   var pages=[coverPage()];
   ord.forEach(function(k){pages=pages.concat(mp[k]);});
+  var A4=String(H.printSize||"")==="A4";
   var lastP=pages.pop();
   var total=Math.ceil((pages.length+1)/4)*4;
-  while(pages.length+1<total)pages.push(memoPage());
+  if(!A4)while(pages.length+1<total)pages.push(memoPage());
   pages.push(lastP);
   var n=pages.length,out="";
   function P(i){return pages[i-1].replace("{n}",i);}
-  for(var k=0;k<n/4;k++){
+  if(A4){for(var q=1;q<=n;q++){out+='<div><div class="cap">'+q+'쪽 · A4 한 장</div><div class="a4s">'+P(q)+'</div></div>';}}
+  else for(var k=0;k<n/4;k++){
     out+='<div><div class="cap">'+(2*k+1)+'면 · 용지 '+(k+1)+' 앞면</div><div class="side">'+P(n-2*k)+P(2*k+1)+'</div></div>';
     out+='<div><div class="cap">'+(2*k+2)+'면 · 용지 '+(k+1)+' 뒷면</div><div class="side">'+P(2*k+2)+P(n-2*k-1)+'</div></div>';
   }
-  root.innerHTML='<div class="bar"><b>순서지 미리보기</b><span>인쇄 창에서 <b>용지 A4 · 가로 · 양면 인쇄(짧은 가장자리로 넘김) · 배율 100% · 여백 없음 · 배경 그래픽 켜기</b>로 맞추세요. 인쇄한 뒤 용지를 가운데로 반 접으면 '+n+'쪽 소책자가 됩니다.</span><button onclick="window.print()">인쇄하기</button></div><div class="wrap">'+out+'</div>';
+  if(A4){var st=document.createElement("style");st.textContent="@page{size:A4 portrait;margin:0}";document.head.appendChild(st);}
+  var barMsg=A4?'인쇄 창에서 <b>용지 A4 · 세로 · 한 면 인쇄 · 배율 100% · 여백 없음 · 배경 그래픽 켜기</b>로 맞추세요. 한 쪽이 A4 한 장으로 크게 인쇄됩니다 (총 '+n+'장).':null;
+  root.innerHTML='<div class="bar"><b>순서지 미리보기</b><span>'+(barMsg||'인쇄 창에서 <b>용지 A4 · 가로 · 양면 인쇄(짧은 가장자리로 넘김) · 배율 100% · 여백 없음 · 배경 그래픽 켜기</b>로 맞추세요. 인쇄한 뒤 용지를 가운데로 반 접으면 '+n+'쪽 소책자가 됩니다.')+'</span><button onclick="window.print()">인쇄하기</button></div><div class="wrap">'+out+'</div>';
   function run(){document.body.classList.add("nz");[].forEach.call(document.querySelectorAll(".nb.ruled"),function(e){e.innerHTML="";e.innerHTML=lines(Math.max(1,Math.floor(e.clientHeight/28)));});[].forEach.call(document.querySelectorAll("[data-fit]"),function(e){e.style.fontSize="";});[].forEach.call(document.querySelectorAll("[data-fit]"),fit);
   [].forEach.call(document.querySelectorAll(".pg.cover .verses"),function(v){var fs=parseFloat(getComputedStyle(v).fontSize),max=21;function over(){return v.scrollHeight>v.clientHeight+1||v.scrollWidth>v.clientWidth+1;}if(over())return;while(fs<max){fs+=.25;v.style.fontSize=fs+"px";if(over()){fs-=.25;v.style.fontSize=fs+"px";break;}}});
   document.body.classList.remove("nz");window.__handoutReady=true;}window.__fitAll=run;
@@ -1891,7 +1905,7 @@ let currentViewerList = [];
 let currentViewerIdx = 0;
 let currentNavPage = 0;
 let isHistoryView = false;
-const store = /*STORE_START*/{"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797585227280,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797585227280,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
+const store = /*STORE_START*/{"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797586260549,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","handoutSize":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797586260549,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
 (function inflateImagePool(s) {
   var _a2;
   const pool = Array.isArray(s.imagePool) ? s.imagePool : null;
@@ -2375,7 +2389,7 @@ function initValues() {
   document.getElementById("input-fridayNotice").value = store.fridayNotice;
   fillBtnInputs();
   document.getElementById("input-bulletinDate").value = store.bulletinDate;
-  { const _ha = document.getElementById("input-handoutAccent"); if (_ha) _ha.value = store.handoutAccent || ""; if (window.fillHandoutBreak) window.fillHandoutBreak(); const _ho = document.getElementById("input-handoutOrder"); if (_ho) _ho.value = store.handoutOrder || "note,news,score"; }
+  { const _ha = document.getElementById("input-handoutAccent"); if (_ha) _ha.value = store.handoutAccent || ""; if (window.fillHandoutBreak) window.fillHandoutBreak(); const _ho = document.getElementById("input-handoutOrder"); if (_ho) _ho.value = store.handoutOrder || "note,news,score"; const _hs = document.getElementById("input-handoutSize"); if (_hs) _hs.value = store.handoutSize || ""; }
   migrateBible();
   document.getElementById("input-bibleHeading").value = store.bibleHeading;
   document.getElementById("input-biblePassage").value = store.biblePassage;
@@ -2691,6 +2705,7 @@ function handoutData() {
     titleAccent: S.handoutAccent || "",
     titleBreak: S.handoutBreak || "",
     pageOrder: S.handoutOrder || "note,news,score",
+    printSize: S.handoutSize || "",
     accent: (cs.getPropertyValue("--accent") || "").trim() || "#D7322B"
   };
 }
