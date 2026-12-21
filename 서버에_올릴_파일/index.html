@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-pwa-build="20261221-base-17" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="church-config">/* ===== 교회 설정 (교회마다 바뀌는 값은 여기 한곳에) =====
+<html data-pwa-build="20261221-base-18" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="church-config">/* ===== 교회 설정 (교회마다 바뀌는 값은 여기 한곳에) =====
  * scriptUrl : 구글 Apps Script 웹앱 주소. 관리자 화면 '구글 연동 주소'에 값이 있으면 그 값을 먼저 씁니다.
  * publish   : 게시 기능 설정
  *   enabled           게시본 받기/게시 버튼 사용 (false면 예전처럼 배포 파일만 사용)
@@ -837,6 +837,49 @@ html:not(.rcpt-on) #dasibonApp:not(.is-admin) #hubReceipt{display:none!important
 html:not(.rcpt-on) #hubReceipt{opacity:.6;position:relative}
 html:not(.rcpt-on) #hubReceipt::after{content:"비공개 · 관리자만 보임";position:absolute;bottom:7px;right:12px;font-size:10px;font-weight:800;background:#EDF2F7;color:#4A5568;padding:2px 7px;border-radius:8px}
 </style>
+<style id="homeorder-css">
+/* 켜고 끄는 버튼 묶음 (성경 통독 · 기부금 영수증 · 특별 기록) */
+.home-toggle-wrap{width:min(100%,460px);margin:0 auto 16px;padding:12px 12px 12px;border-radius:22px;background:linear-gradient(180deg,#FBF6EA,#F7EFDC);border:1px solid #EBDDBD;box-sizing:border-box}
+.home-toggle-wrap .htw-h{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#8A5A12;letter-spacing:.02em;margin:0 2px 10px}
+.home-toggle-wrap .htw-h i{font-size:12px}
+.home-toggle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-toggle-grid>.ht-full{grid-column:1/-1}
+.home-toggle-grid>.ht-full.rd-home,.home-toggle-grid>.ht-full.ht-btn{flex-direction:row;align-items:center;min-height:76px;gap:12px}
+.home-toggle-grid .special-home-btn{margin:0!important;width:100%}
+.home-toggle-grid .rd-home,.home-toggle-grid .ht-btn{margin:0;width:100%;min-height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:12px 13px;border-radius:18px;background:#FFFDF8;border:1px solid #EBDDBD;box-shadow:0 1px 0 rgba(30,31,75,.03);text-align:left;cursor:pointer;color:#1E1F4B;font-family:inherit;position:relative;overflow:hidden;box-sizing:border-box}
+.home-toggle-grid .rd-home::before{display:none}
+.home-toggle-grid .rd-home .rd-ring{width:40px;height:40px}
+.home-toggle-grid .rd-home .rd-ring>span{width:33px;height:33px;font-size:14px}
+.home-toggle-grid .rd-home .rd-kr,.home-toggle-grid .rd-home .rd-t,.home-toggle-grid .rd-home .rd-go{display:none}
+.home-toggle-grid .rd-home .rd-tx{width:100%}
+.home-toggle-grid .rd-home .rd-tx::before{content:"성경 통독";display:block;font-size:15px;font-weight:800;line-height:1.3;color:#1E1F4B}
+.home-toggle-grid .rd-home .rd-s{font-size:11.5px;margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-toggle-grid .ht-ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#E3F1E8;color:#2F7A4F;font-size:17px}
+.home-toggle-grid .ht-tx{display:flex;flex-direction:column;min-width:0;width:100%}
+.home-toggle-grid .ht-tx b{font-size:15px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-toggle-grid .ht-tx small{font-size:11.5px;color:#8A8CA3;margin-top:2px;line-height:1.35}
+.home-toggle-grid .rd-home:active,.home-toggle-grid .ht-btn:active{transform:scale(.98)}
+/* 꺼져 있을 때: 성도에게는 숨기고, 관리자에게는 흐리게 */
+html:not(.rcpt-on) #dasibonApp:not(.is-admin) #homeReceiptBtn{display:none!important}
+html:not(.rcpt-on) #homeReceiptBtn{opacity:.6}
+.home-toggle-grid #homeReceiptBtn::after,.home-toggle-grid #rdHomeCard::after{top:6px!important;right:7px!important;bottom:auto!important;font-size:9px!important;padding:2px 6px!important;border-radius:6px!important}
+html:not(.rcpt-on) .home-toggle-grid #homeReceiptBtn::after{content:"비공개";position:absolute;font-weight:800;background:#718096;color:#fff}
+html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!important}
+.home-link-grid.ho-many{aspect-ratio:auto;grid-template-rows:none;grid-auto-rows:minmax(112px,auto)}
+/* 홈 버튼 순서 (관리자) */
+.ho-list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.ho-list li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E3E0F5;border-radius:12px;padding:8px 8px 8px 12px}
+.ho-list .ho-n{width:22px;height:22px;border-radius:50%;background:#4B48D6;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.ho-list .ho-t{flex:1;min-width:0;font-size:13px;font-weight:700;color:#1D1D1F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ho-list .ho-t small{font-weight:600;color:#86868B;margin-left:6px}
+.ho-list li.ho-off .ho-n{background:#B8B8C4}.ho-list li.ho-off .ho-t{color:#86868B}
+.ho-list button{width:40px;height:36px;border-radius:10px;border:1px solid #D9D6F0;background:#F3F2FF;color:#4B48D6;font-size:15px;cursor:pointer;flex:none}
+.ho-list button:disabled{opacity:.3;cursor:default}
+.ho-sub{font-size:12px;font-weight:800;color:#4B48D6;margin:4px 2px 6px}
+.home-video-sec{display:block;width:100%}
+.home-video-sec.hv-first{margin-bottom:16px}
+.ho-reset{background:none;border:none;color:#4B48D6;font-size:12px;font-weight:700;cursor:pointer;padding:4px 0}
+</style>
 </head>
 <body>
      
@@ -874,6 +917,9 @@ html:not(.rcpt-on) #hubReceipt::after{content:"비공개 · 관리자만 보임"
                         <button class="sh-btn" onclick="openSermonSection('summary')"><i class="fa-solid fa-pen"></i> 설교 노트</button>
                     </div>
                 </section>
+                <div class="home-toggle-wrap" id="homeToggleWrap">
+                <div class="htw-h"><i class="fa-solid fa-hand-holding-heart"></i> 참여 · 신청</div>
+                <div class="home-toggle-grid">
                 <button class="home-wide-btn special-home-btn" id="specialRecordHomeBtn" onclick="switchTab('gratitude')" style="display: none; --p: 0%;">
                     <span class="sr-ring"><span id="specialHomeRing">0/12</span></span>
                     <span class="sr-txt">
@@ -886,6 +932,9 @@ html:not(.rcpt-on) #hubReceipt::after{content:"비공개 · 관리자만 보임"
                     <span class="rd-tx"><span class="rd-kr"><span class="rd-k">오늘의 성경 통독</span><span class="rd-wb">with 바이블리캡</span></span><b class="rd-t">2027 성경 통독<br>함께 시작해요</b><span class="rd-s">1월 1일 시작</span></span>
                     <i class="fa-solid fa-chevron-right rd-go"></i>
                 </button>
+                <button type="button" class="ht-btn" id="homeReceiptBtn" onclick="switchTab('receipt')"><span class="ht-ic"><i class="fa-solid fa-file-invoice"></i></span><span class="ht-tx"><b>기부금 영수증</b><small>연말정산용 신청</small></span></button>
+                </div>
+                </div>
                 <div class="home-sec-h">영상 · 실시간</div>
                 <div class="home-link-grid">
                     <button class="home-square-btn worship-color" id="youtubeLiveBtn" onclick="openLiveLink('youtubeLink')">
@@ -1048,6 +1097,17 @@ html:not(.rcpt-on) #hubReceipt::after{content:"비공개 · 관리자만 보임"
                     <input type="text" id="input-extra4Link" class="admin-box" placeholder="영상(유튜브 등) 주소" oninput="saveData('extra4Link', this.value)">
                 </div>
             </div>
+            <div class="card admin-only" id="homeOrderCard" style="border: 1.5px solid #C9C3E6; background: #F7F6FF;">
+                <div class="card-header" style="color: #4B48D6;"><i class="fa-solid fa-arrow-down-up-across-line" style="background:none;color:#4B48D6;width:auto;height:auto"></i> 홈 화면 순서 바꾸기</div>
+                <p style="font-size:12px;color:#6b7280;margin:0 0 10px;line-height:1.55;">화살표로 홈 화면의 순서를 정하세요. 위에 있을수록 홈에서 먼저 보입니다. 바꾼 순서는 <b>게시하기</b>를 누르면 성도님들 화면에도 똑같이 바뀝니다. 숨긴 버튼은 순서만 기억해 둡니다.</p>
+                <div class="ho-sub">① 구역 순서</div>
+                <ol class="ho-list" id="homeSectionList"></ol>
+                <div class="ho-sub">② '참여 · 신청' 버튼 순서</div>
+                <ol class="ho-list" id="homeToggleList"></ol>
+                <div class="ho-sub">③ '영상 · 실시간' 버튼 순서</div>
+                <ol class="ho-list" id="homeOrderList"></ol>
+                <button type="button" class="ho-reset" onclick="homeOrderReset()">처음 순서로 되돌리기</button>
+            </div>
      
                 </div>
             </details>
@@ -1192,7 +1252,7 @@ html:not(.rcpt-on) #hubReceipt::after{content:"비공개 · 관리자만 보임"
 <div class="card admin-only adm-dep" id="adminDeployCard">
                 <div class="card-header" style="color: var(--primary-navy);"><i class="fa-solid fa-screwdriver-wrench"></i> 배포 · 새 주보</div>
                 <p class="adm-dep-p"><b>① 배포 파일 받기</b> → 받은 파일을 서버에 올리면 성도님들 화면이 바뀝니다.<br><b>② 새 주보 만들기</b> → 다음 주 작성을 위해 입력창을 비웁니다. (지난 내용은 보관됩니다)</p>
-                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261221-base-17 · 배포 1795244791029 · 화면 폭 390px</p>
+                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261221-base-18 · 배포 1795244791029 · 화면 폭 390px</p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <button onclick="downloadDeploymentFile()" class="action-btn btn-primary" style="background: var(--primary-navy); display: flex; align-items: center; justify-content: center; gap: 8px;">
                         <i class="fa-solid fa-cloud-arrow-down"></i> 배포 파일 받기 (index.html)
@@ -2006,7 +2066,7 @@ let currentViewerList = [];
 let currentViewerIdx = 0;
 let currentNavPage = 0;
 let isHistoryView = false;
-const store = /*STORE_START*/{"receiptEnabled":false,"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797586260549,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","handoutSize":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797586260549,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
+const store = /*STORE_START*/{"homeBtnOrder":[],"homeSectionOrder":[],"homeToggleOrder":[],"receiptEnabled":false,"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797586260549,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","handoutSize":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797586260549,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
 (function inflateImagePool(s) {
   var _a2;
   const pool = Array.isArray(s.imagePool) ? s.imagePool : null;
@@ -2183,6 +2243,9 @@ function loadStorage() {
       "readingEnabled",
       "readingStart",
       "receiptEnabled",
+      "homeBtnOrder",
+      "homeSectionOrder",
+      "homeToggleOrder",
       "showWorship",
       "showFriday",
       "showDosirak",
@@ -4712,7 +4775,7 @@ function adjustTextSize(amount) {
     "youtubeLink", "dosirakLink", "shortsLink", "fridayLink", "fridayNotice", "badgeEnabled", "mokjangs", "specialRecord", "uiSkin", "seasonMode", "seasonTagline", "seasonTaglineMode",
     "handoutAccent", "handoutBreak", "handoutOrder", "handoutSize", "readingEnabled", "readingStart", "receiptEnabled", "showWorship", "showFriday", "showDosirak", "showShorts",
     "extra1Name", "extra1Sub", "extra1Link", "extra1Show", "extra2Name", "extra2Sub", "extra2Link", "extra2Show", "extra3Name", "extra3Sub", "extra3Link", "extra3Show",
-    "extra4Name", "extra4Sub", "extra4Link", "extra4Show", "navWorship", "navFriday", "navDosirak", "navShorts", "subWorship", "subFriday", "subDosirak", "subShorts"];
+    "extra4Name", "extra4Sub", "extra4Link", "extra4Show", "navWorship", "navFriday", "navDosirak", "navShorts", "subWorship", "subFriday", "subDosirak", "subShorts", "homeBtnOrder", "homeSectionOrder", "homeToggleOrder"];
 
   var pageVersion = 0, activePublished = 0;
 
@@ -5382,6 +5445,188 @@ function adjustTextSize(amount) {
     var origClean = cleanDeployment;
     cleanDeployment = function (root) { var r = origClean.apply(this, arguments); try { var i = root && root.querySelector("#input-importOld"); if (i) i.removeAttribute("value"); } catch (e) { } return r; };
   }
+})();
+</script>
+<script id="homeorder-js">
+/* 홈 화면 순서: 관리자가 정한 순서대로 놓습니다. 게시하기로 성도 화면에도 같은 순서가 갑니다.
+   store.homeBtnOrder     영상 · 실시간 버튼 순서
+   store.homeSectionOrder 구역 순서 (toggle = 참여 · 신청, video = 영상 · 실시간)
+   store.homeToggleOrder  참여 · 신청 안 버튼 순서 (special, reading, receipt) */
+(function () {
+  var KEYS = ["worship", "friday", "dosirak", "shorts", "extra1", "extra2", "extra3", "extra4"];
+  var IDS = { worship: "youtubeLiveBtn", friday: "fridayLiveBtn", dosirak: "dosirakBtn", shorts: "shortsBtn", extra1: "extraBtn1", extra2: "extraBtn2", extra3: "extraBtn3", extra4: "extraBtn4" };
+  var SHOW = { worship: "showWorship", friday: "showFriday", dosirak: "showDosirak", shorts: "showShorts" };
+  var NAME = { worship: "navWorship", friday: "navFriday", dosirak: "navDosirak", shorts: "navShorts" };
+  function rcptFeature() { var c = window.CHURCH_CONFIG && window.CHURCH_CONFIG.receipt; return !!(c && c.enabled); }
+  function rcptOn() { return typeof store !== "undefined" && store.receiptEnabled === true; }
+  function isAdmin() { return typeof isAdminMode !== "undefined" && isAdminMode; }
+  var SEC_KEYS = ["toggle", "video"];
+  var TG_KEYS = ["special", "reading", "receipt"];
+  var TG_IDS = { special: "specialRecordHomeBtn", reading: "rdHomeCard", receipt: "homeReceiptBtn" };
+  function ordered(storeKey, keys) {
+    var saved = (typeof store !== "undefined" && Array.isArray(store[storeKey])) ? store[storeKey] : [];
+    var out = [];
+    saved.forEach(function (k) { if (keys.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k); });
+    keys.forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
+    return out;
+  }
+  function order() { return ordered("homeBtnOrder", KEYS); }
+  function tgKeys() { return rcptFeature() ? TG_KEYS : TG_KEYS.filter(function (k) { return k !== "receipt"; }); }
+  function videoSec() {
+    var sec = document.getElementById("homeVideoSec");
+    if (sec) return sec;
+    var grid = document.querySelector(".home-link-grid");
+    if (!grid || !grid.parentNode) return null;
+    sec = document.createElement("div");
+    sec.id = "homeVideoSec"; sec.className = "home-video-sec";
+    var hd = grid.previousElementSibling;
+    grid.parentNode.insertBefore(sec, (hd && hd.classList.contains("home-sec-h")) ? hd : grid);
+    if (hd && hd.classList.contains("home-sec-h")) sec.appendChild(hd);
+    sec.appendChild(grid);
+    return sec;
+  }
+  function placeSections() {
+    var wrap = document.getElementById("homeToggleWrap"), sec = videoSec();
+    if (!wrap || !sec || wrap.parentNode !== sec.parentNode) return;
+    var first = ordered("homeSectionOrder", SEC_KEYS)[0];
+    if (first === "video") { if (sec.nextElementSibling !== wrap) sec.parentNode.insertBefore(wrap, sec.nextSibling); }
+    else { if (wrap.nextElementSibling !== sec) wrap.parentNode.insertBefore(sec, wrap.nextSibling); }
+    sec.classList.toggle("hv-first", first === "video");
+  }
+  function placeToggles() {
+    var g = document.querySelector("#homeToggleWrap .home-toggle-grid");
+    if (!g) return;
+    ordered("homeToggleOrder", TG_KEYS).forEach(function (k) { var el = document.getElementById(TG_IDS[k]); if (el && el.parentNode === g) g.appendChild(el); });
+  }
+  function label(k) {
+    if (NAME[k]) { try { return btnName(NAME[k]); } catch (e) { return k; } }
+    var n = String((store[k + "Name"]) || "").trim();
+    return n || ("추가 버튼 " + k.slice(-1));
+  }
+  function shown(k) {
+    if (SHOW[k]) return store[SHOW[k]] !== false;
+    return store[k + "Show"] === true && String(store[k + "Name"] || "").trim() !== "";
+  }
+  function arrange() {
+    var grid = document.querySelector(".home-link-grid");
+    if (!grid) return;
+    var rb = document.getElementById("homeReceiptBtn");
+    if (rb && !rcptFeature()) rb.remove();
+    placeSections();
+    placeToggles();
+    var vis = 0;
+    order().forEach(function (k) {
+      var el = document.getElementById(IDS[k]);
+      if (!el) return;
+      grid.appendChild(el);
+      if (el.style.display !== "none") vis++;
+    });
+    grid.style.display = vis ? "" : "none";
+    grid.style.gridTemplateColumns = vis === 1 ? "1fr" : "";
+    grid.classList.toggle("ho-many", vis > 4);
+    var hd = grid.previousElementSibling;
+    if (hd && hd.classList.contains("home-sec-h")) hd.style.display = vis ? "" : "none";
+    toggleGroup();
+    renderAdmin();
+  }
+  // 켜고 끄는 버튼 묶음: 보이는 버튼이 없으면 묶음 전체를 숨기고, 하나만 보이면 한 줄을 다 쓰게 합니다.
+  function toggleGroup() {
+    var wrap = document.getElementById("homeToggleWrap");
+    if (!wrap) return;
+    var items = [].slice.call(wrap.querySelectorAll(".home-toggle-grid > *"));
+    var shown = items.filter(function (el) { return getComputedStyle(el).display !== "none"; });
+    var small = shown.filter(function (el) { return el.id !== "specialRecordHomeBtn"; });
+    var full = {}, col = 0, prev = null;
+    shown.forEach(function (el) {
+      if (el.id === "specialRecordHomeBtn") { if (col === 1 && prev) full[prev.id] = 1; full[el.id] = 1; col = 0; prev = null; }
+      else { if (col === 0) { col = 1; prev = el; } else { col = 0; prev = null; } }
+    });
+    if (col === 1 && prev) full[prev.id] = 1;
+    items.forEach(function (el) { el.classList.toggle("ht-full", !!full[el.id]); });
+    wrap.style.display = shown.length ? "" : "none";
+  }
+  window.homeToggleGroup = toggleGroup;
+  function tgLabel(k) {
+    if (k === "special") { var s = document.getElementById("specialRecordHomeText"); return (s && s.textContent.trim()) || "특별 기록"; }
+    return k === "reading" ? "성경 통독" : "기부금 영수증";
+  }
+  function tgShown(k) {
+    if (k === "special") { var sp = document.getElementById("specialRecordHomeBtn"); return !!sp && sp.style.display !== "none"; }
+    if (k === "reading") return typeof store !== "undefined" && store.readingEnabled === true;
+    return rcptOn();
+  }
+  function renderAdmin() {
+    renderList("homeSectionList", ordered("homeSectionOrder", SEC_KEYS), function (k) { return k === "toggle" ? "참여 · 신청" : "영상 · 실시간"; }, function () { return true; }, function (k, d) { moveIn("homeSectionOrder", SEC_KEYS, k, d); });
+    renderList("homeToggleList", ordered("homeToggleOrder", TG_KEYS).filter(function (k) { return tgKeys().indexOf(k) >= 0; }), tgLabel, tgShown, function (k, d) { moveIn("homeToggleOrder", tgKeys(), k, d); });
+    renderList("homeOrderList", order(), label, shown, move);
+  }
+  function renderList(id, o, labelFn, shownFn, moveFn) {
+    var ol = document.getElementById(id);
+    if (!ol) return;
+    ol.innerHTML = "";
+    o.forEach(function (k, i) {
+      var li = document.createElement("li");
+      var on = shownFn(k);
+      if (!on) li.className = "ho-off";
+      var n = document.createElement("span"); n.className = "ho-n"; n.textContent = String(i + 1);
+      var t = document.createElement("span"); t.className = "ho-t"; t.textContent = labelFn(k);
+      if (!on) { var s = document.createElement("small"); s.textContent = "숨김"; t.appendChild(s); }
+      var up = document.createElement("button"); up.type = "button"; up.innerHTML = "&#8593;"; up.title = "위로"; up.disabled = i === 0;
+      up.onclick = function () { moveFn(k, -1); };
+      var dn = document.createElement("button"); dn.type = "button"; dn.innerHTML = "&#8595;"; dn.title = "아래로"; dn.disabled = i === o.length - 1;
+      dn.onclick = function () { moveFn(k, 1); };
+      li.appendChild(n); li.appendChild(t); li.appendChild(up); li.appendChild(dn);
+      ol.appendChild(li);
+    });
+  }
+  function save(arr) {
+    store.homeBtnOrder = arr;
+    try { saveToStorage("homeBtnOrder"); } catch (e) { }
+    arrange();
+  }
+  function move(k, d) {
+    var o = order(), i = o.indexOf(k), j = i + d;
+    if (i < 0 || j < 0 || j >= o.length) return;
+    o.splice(i, 1); o.splice(j, 0, k);
+    save(o);
+  }
+  function moveIn(storeKey, keys, k, d) {
+    var o = ordered(storeKey, TG_KEYS.indexOf(k) >= 0 ? TG_KEYS : keys);
+    var vis = o.filter(function (x) { return keys.indexOf(x) >= 0; });
+    var i = vis.indexOf(k), j = i + d;
+    if (i < 0 || j < 0 || j >= vis.length) return;
+    var other = vis[j], a = o.indexOf(k), b = o.indexOf(other);
+    o[a] = other; o[b] = k;
+    store[storeKey] = o;
+    try { saveToStorage(storeKey); } catch (e) { }
+    arrange();
+  }
+  window.homeOrderReset = function () {
+    store.homeSectionOrder = []; store.homeToggleOrder = [];
+    try { saveToStorage("homeSectionOrder"); saveToStorage("homeToggleOrder"); } catch (e) { }
+    save([]);
+  };
+  window.homeOrderArrange = arrange;
+  if (typeof applyBtnNames === "function") {
+    var orig = applyBtnNames;
+    applyBtnNames = function () { var r = orig.apply(this, arguments); try { arrange(); } catch (e) { console.error(e); } return r; };
+  }
+  if (typeof window.rcptSetEnabled === "function") {
+    var origSet = window.rcptSetEnabled;
+    window.rcptSetEnabled = function (v) { var r = origSet(v); try { arrange(); } catch (e) { } return r; };
+  }
+  if (typeof toggleAdmin === "function") {
+    var origToggle = toggleAdmin;
+    toggleAdmin = function () { var r = origToggle.apply(this, arguments); var done = function () { try { arrange(); } catch (e) { } }; if (r && typeof r.then === "function") r.then(done, done); else setTimeout(done, 0); setTimeout(done, 400); return r; };
+  }
+  try {
+    var mo = new MutationObserver(function () { try { toggleGroup(); } catch (e) { } });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    var app = document.getElementById("dasibonApp"); if (app) mo.observe(app, { attributes: true, attributeFilter: ["class"] });
+    var sp = document.getElementById("specialRecordHomeBtn"); if (sp) mo.observe(sp, { attributes: true, attributeFilter: ["style"] });
+  } catch (e) { }
+  arrange();
+  (function waitReady(n) { if (window.bulletinAppReady) { arrange(); return; } if (n < 600) setTimeout(function () { waitReady(n + 1); }, 100); })(0);
 })();
 </script>
 </body></html>
