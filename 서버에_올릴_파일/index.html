@@ -1,5 +1,33 @@
 <!doctype html>
-<html data-pwa-build="20261211-base-14" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="bulletin-pwa-recovery">(function() {
+<html data-pwa-build="20261221-base-17" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="church-config">/* ===== 교회 설정 (교회마다 바뀌는 값은 여기 한곳에) =====
+ * scriptUrl : 구글 Apps Script 웹앱 주소. 관리자 화면 '구글 연동 주소'에 값이 있으면 그 값을 먼저 씁니다.
+ * publish   : 게시 기능 설정
+ *   enabled           게시본 받기/게시 버튼 사용 (false면 예전처럼 배포 파일만 사용)
+ *   checkIntervalSec  앱을 다시 띄울 때 새 게시본을 확인하는 최소 간격(초)
+ *   fetchTimeoutMs    확인을 기다리는 최대 시간
+ *   keepSheetHistory  게시본에 악보를 남길 지난 주보 수 (0 = 모두 보관)
+ *   deviceKeep        휴대폰에 악보를 미리 저장할 최근 주보 수 (주일·금요 따로)
+ *   passwordFallback  구글 연동 주소나 게시 키가 없을 때 관리자 비밀번호로 들어가기
+ * receipt   : 기부금 영수증 신청 ('나의 기록' 탭)
+ *   enabled           신청 칸 보이기 (false면 숨김)
+ *   retentionYears    동의 안내에 적는 보관 기간(년)
+ */
+window.CHURCH_CONFIG = {
+  churchName: "",
+  scriptUrl: "",
+  publish: {
+    enabled: true,
+    checkIntervalSec: 60,
+    fetchTimeoutMs: 8000,
+    keepSheetHistory: 0,
+    deviceKeep: { sunday: 2, friday: 2 },
+    passwordFallback: true
+  },
+  receipt: {
+    enabled: true,
+    retentionYears: 5
+  }
+};</script><script id="bulletin-pwa-recovery">(function() {
   if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
   const root = new URL("./", location.href), worker = new URL("sw.js", root);
   const current = document.documentElement.getAttribute("data-bulletin-release") + ":" + document.documentElement.getAttribute("data-pwa-build");
@@ -804,6 +832,11 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
 #adminDeployCard #buildStamp{color:#A9AEDB!important}
 #adminDeployCard button:first-of-type{background:#D9A441!important;color:#1E1F4B!important;font-weight:800}
 </style>
+<style id="receipt-css">
+html:not(.rcpt-on) #dasibonApp:not(.is-admin) #hubReceipt{display:none!important}
+html:not(.rcpt-on) #hubReceipt{opacity:.6;position:relative}
+html:not(.rcpt-on) #hubReceipt::after{content:"비공개 · 관리자만 보임";position:absolute;bottom:7px;right:12px;font-size:10px;font-weight:800;background:#EDF2F7;color:#4A5568;padding:2px 7px;border-radius:8px}
+</style>
 </head>
 <body>
      
@@ -903,6 +936,7 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
             <div class="admin-only adm-tip">
                 <div class="adm-tip-h"><i class="fa-solid fa-circle-info"></i> 관리자 시작 안내</div>
                 <ol>
+                    <li><span>예전 버전에서 바꿨다면 먼저 <b>처음 설정</b>의 <b>예전 주보 파일 불러오기</b>로 내용을 옮깁니다.</span></li>
                     <li><span>처음 한 번, <b>처음 설정</b>에서 교회 이름과 관리자 비밀번호를 바꿉니다.</span></li>
                     <li><span>각 탭(말씀·소식·악보 등)에서 이번 주 내용을 입력합니다.</span></li>
                     <li><span>아래 <b>이번 주 설정</b>에서 날짜와 영상 링크를 확인합니다.</span></li>
@@ -912,6 +946,20 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
             <details class="admin-only adm-sec adm-gold">
                 <summary><span class="adm-ic"><i class="fa-solid fa-church"></i></span><span class="adm-tt"><b>처음 설정</b><small>교회 이름 · 비밀번호 · 로고 (처음 한 번)</small></span><span class="adm-chev"></span></summary>
                 <div class="adm-body">
+<div class="card admin-only" id="adminImportCard" style="border: 2px dashed #D9A441; background:#FFFDF6;">
+                <div class="card-header" style="color:var(--primary-navy);"><i class="fa-solid fa-file-import"></i> 예전 주보 파일 불러오기</div>
+                <p style="font-size:12.5px; line-height:1.7; color:var(--text-muted); margin:0 0 10px;">예전 버전(v1.0~v1.5)에서 바꿨다면, 쓰던 <b>index.html</b>을 골라 주세요. 교회 이름·비밀번호·로고·이번 주 내용·지난 주보·악보·설정을 그대로 옮겨 옵니다. 옮긴 뒤 <b>배포 파일 받기</b>로 받아 서버에 올리거나 <b>게시하기</b>를 누르면 성도님들께 보입니다.</p>
+                <details style="font-size:12px; line-height:1.7; color:var(--text-dark); background:#fff; border:1px solid #EEE3C8; border-radius:10px; padding:8px 10px; margin:0 0 10px;">
+                    <summary style="cursor:pointer; font-weight:700; color:var(--primary-navy);">예전 index.html은 어디서 찾나요?</summary>
+                    <ol style="margin:6px 0 2px; padding-left:18px;">
+                        <li><b>다운로드 폴더:</b> 매주 '배포 파일 받기'로 받은 파일입니다. 가장 최근 것을 고르세요(이름이 index (5).html처럼 바뀌었을 수 있어요).</li>
+                        <li><b>이미 새 버전을 올렸다면:</b> Cloudflare는 예전 배포를 모두 보관합니다. Workers & Pages → 내 프로젝트 → 배포 목록에서 바로 전 배포의 주소(예: abc123.내프로젝트.pages.dev)를 열고, 거기서 관리자 모드 → '배포 파일 받기'를 누르면 예전 파일이 다시 생깁니다.</li>
+                    </ol>
+                </details>
+                <input type="file" id="input-importOld" accept=".html,.htm,text/html" style="display:none" onchange="importOldBulletin(this)">
+                <button type="button" onclick="document.getElementById('input-importOld').click()" class="action-btn" style="background:#1E1F4B; color:#fff; font-weight:700;"><i class="fa-solid fa-folder-open"></i> 예전 index.html 고르기</button>
+            </div>
+            
 <div class="card admin-only" style="border: 2px solid var(--primary-navy); background: #FFFBEA;">
                 <div class="card-header" style="color:var(--primary-navy);"><i class="fa-solid fa-church"></i> [처음 설정] 교회 기본 정보</div>
                 <label class="form-label" style="font-size:12px;">교회 이름</label>
@@ -1012,6 +1060,16 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
                         <label class="form-label" style="font-size:12px;margin-top:12px">통독 시작일 (365일 일정의 1일차가 되는 날)</label>
                         <input type="date" id="input-rdStart" class="admin-box" onchange="rdSetStart(this.value)">
                         <p class="adm-rd-hint">공개할 때 위 스위치를 켜고, <b>배포 파일 받기</b>로 받은 파일을 서버에 올려 주세요. 다시 끄고 배포하면 성도님들 화면에서 사라집니다. 시작일은 통독이 시작되기 전에 정하고, 시작한 뒤에는 바꾸지 마세요.</p>
+                    </div>
+                </div>
+            </details>
+            <details class="admin-only adm-sec adm-gold" id="adminReceiptSec">
+                <summary><span class="adm-ic"><i class="fa-solid fa-file-invoice"></i></span><span class="adm-tt"><b>기부금 영수증 신청</b><small>필요한 때만 켜고 끄기</small></span><span class="adm-chev"></span></summary>
+                <div class="adm-body">
+                    <div style="padding:6px 0 2px">
+                        <label class="adm-rd-sw"><input type="checkbox" id="input-rcptEnabled" onchange="rcptSetEnabled(this.checked)"> 성도 화면에 기부금 영수증 신청 표시</label>
+                        <p class="adm-rd-st" id="rcptEnabledStatus"><b>꺼짐</b> · 성도님들에게는 보이지 않습니다.</p>
+                        <p class="adm-rd-hint">신청을 받을 때 스위치를 켜고 아래 게시 칸의 <b>게시하기</b>를 눌러 주세요. 다 받았으면 끄고 다시 게시하면 성도님들 화면에서 사라집니다. 신청 내용은 구글 시트 메뉴 [스마트 주보] → [기부금 영수증 신청 시트 열기]에서 봅니다.</p>
                     </div>
                 </div>
             </details>
@@ -1120,10 +1178,21 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
                 </div>
             </details>
 
+<div class="card admin-only" id="adminPublishCard" style="border:2px solid #D9A441;">
+                <div class="card-header" style="color: var(--primary-navy);"><i class="fa-solid fa-paper-plane"></i> 게시 · 내용만 바꾸기</div>
+                <p style="font-size:13px; line-height:1.7; color:var(--text-muted); margin:0 0 8px;">이번 주 내용과 악보를 구글 드라이브 저장소에 올립니다. 파일을 서버에 다시 올리지 않아도 성도님들 앱이 다음에 열 때 새 주보로 바뀝니다.<br>구글 연동 주소(Apps Script)와 게시 키가 있어야 씁니다. 없으면 예전처럼 아래 '배포 파일 받기'를 쓰세요. 화면 기능을 바꿨을 때도 '배포 파일 받기'를 씁니다.</p>
+                <p id="publishStamp" style="font-size:12px; color:var(--primary-navy); font-weight:700; margin:0 0 10px;"></p>
+                <button id="publishBtn" onclick="publishBulletin()" class="action-btn btn-primary" style="background:#D9A441; color:#1E1F4B; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; width:100%;"><i class="fa-solid fa-paper-plane"></i> 게시하기</button>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button onclick="publishAddDriveLink()" class="action-btn" style="flex:1; background:#fff; color:var(--primary-navy); border:1px solid #CBD0E3; border-radius:12px; padding:10px; font-size:12.5px; font-weight:700;"><i class="fa-brands fa-google-drive"></i> 드라이브 링크로 악보 추가</button>
+                    <button onclick="publishForgetDevice()" class="action-btn" style="flex:1; background:#fff; color:#888; border:1px solid #E2E4EE; border-radius:12px; padding:10px; font-size:12.5px;"><i class="fa-solid fa-right-from-bracket"></i> 이 기기 권한 지우기</button>
+                </div>
+            </div>
+
 <div class="card admin-only adm-dep" id="adminDeployCard">
                 <div class="card-header" style="color: var(--primary-navy);"><i class="fa-solid fa-screwdriver-wrench"></i> 배포 · 새 주보</div>
                 <p class="adm-dep-p"><b>① 배포 파일 받기</b> → 받은 파일을 서버에 올리면 성도님들 화면이 바뀝니다.<br><b>② 새 주보 만들기</b> → 다음 주 작성을 위해 입력창을 비웁니다. (지난 내용은 보관됩니다)</p>
-                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261123-base-1 · 배포 1795244791029 · 화면 폭 390px</p>
+                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261221-base-17 · 배포 1795244791029 · 화면 폭 390px</p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <button onclick="downloadDeploymentFile()" class="action-btn btn-primary" style="background: var(--primary-navy); display: flex; align-items: center; justify-content: center; gap: 8px;">
                         <i class="fa-solid fa-cloud-arrow-down"></i> 배포 파일 받기 (index.html)
@@ -1363,9 +1432,41 @@ html:not(.rd-on) #rdHomeCard::after,html:not(.rd-on) #rdHubCard::after{content:"
                 <button class="hub-card rd-hub" id="rdHubCard" onclick="openReading()" style="grid-column:1/-1"><span class="hi" style="background:#F7EBD3;color:#B7791F;"><i class="fa-solid fa-book-bible"></i></span><span class="rd-hb"><b>성경 통독</b><small id="rdHubSub">매일 말씀을 함께 읽어요</small></span><span class="rd-hs"><em id="rdHubN">0</em><i>일 통독</i><small id="rdHubM"></small></span></button>
                 <button class="hub-card skin-b-only" onclick="switchTab('news')"><span class="hi" style="background:#F7EBD3;color:#B7791F;"><i class="fa-solid fa-bullhorn"></i></span><span><b>교회 소식</b><small>이번 주 알림과 섬김</small></span></button>
                 <button class="hub-card skin-b-only" id="hubSiteBtn" style="display:none" onclick="openChurchHomepage()"><span class="hi" style="background:#E6EEF0;color:#2C5B66;"><i class="fa-solid fa-church"></i></span><span><b>교회 홈페이지</b><small id="hubSiteSmall"></small></span></button>
+                <button class="hub-card" id="hubReceipt" onclick="switchTab('receipt')" style="grid-column:1/-1"><span class="hi" style="background:#E6F2EA;color:#2F7A4F;"><i class="fa-solid fa-file-invoice"></i></span><span><b>기부금 영수증 신청</b><small>연말정산용 영수증 발급 신청</small></span></button>
             </div>
             <p class="app-credit">스마트 주보 · 만든이 다시본교회 주진규 목사<br><a href="https://dasibon.icg21.com/" target="_blank" rel="noopener">홈페이지</a> · <a href="https://www.youtube.com/@dasibon" target="_blank" rel="noopener">유튜브</a></p>
         </div>
+
+        <div id="panel-receipt" class="tab-panel">
+            <div class="card">
+                <div class="card-header"><i class="fa-solid fa-file-invoice"></i> 기부금 영수증 신청</div>
+                <p style="font-size:13px; line-height:1.7; color:var(--text-muted); margin:0 0 14px;">연말정산에 쓰실 기부금 영수증을 받으실 분은 아래 내용을 적어 신청해 주세요.<br>적으신 내용은 이 기기에 남지 않고 교회 담당자에게만 전달됩니다.</p>
+                <div id="rcptStatus" class="sr-status" style="display:none; white-space:pre-wrap;"></div>
+                <form id="rcptForm" autocomplete="off" onsubmit="return false;">
+                    <input type="text" id="rcpt-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
+                    <label class="form-label" for="rcpt-name">이름 / 상호명</label>
+                    <input type="text" id="rcpt-name" name="rcpt-n" maxlength="60" placeholder="영수증에 적힐 이름 또는 상호명" class="form-input-box" autocomplete="off" style="margin-bottom:10px;">
+                    <label class="form-label" for="rcpt-addr">집주소 (사업자는 사업장 주소)</label>
+                    <input type="text" id="rcpt-addr" name="rcpt-a" maxlength="200" placeholder="도로명 주소와 상세 주소" class="form-input-box" autocomplete="off" style="margin-bottom:10px;">
+                    <label class="form-label" for="rcpt-idno">주민등록번호 / 사업자번호</label>
+                    <input type="text" id="rcpt-idno" name="rcpt-x" maxlength="16" inputmode="numeric" placeholder="숫자만 적어도 됩니다" class="form-input-box" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin-bottom:4px;">
+                    <p id="rcptIdHint" style="font-size:11.5px; color:var(--text-muted); margin:0 0 10px;">개인은 주민등록번호 13자리, 사업자는 사업자번호 10자리</p>
+                    <label class="form-label" for="rcpt-note">요청 사항</label>
+                    <textarea id="rcpt-note" name="rcpt-r" maxlength="1000" placeholder="예: 우편으로 받고 싶어요, 가족 이름으로 나눠서 발급해 주세요" class="form-textarea-box" autocomplete="off"></textarea>
+                    <div style="background:#F8FAFC; border:1px solid #CBD5E0; border-radius:12px; padding:12px; margin:12px 0; font-size:12px; line-height:1.7; color:var(--text-dark);">
+                        <b>개인정보 수집·이용 동의</b><br>
+                        · 수집 항목: 이름(상호명), 주소, 주민등록번호(사업자번호), 요청 사항<br>
+                        · 수집 목적: 기부금 영수증 발급<br>
+                        · 보관 기간: <span id="rcptKeepYears">5</span>년 보관 후 파기 (소득세법에 따른 기부금 영수증 발급 명세 보관)<br>
+                        · 주민등록번호는 기부금 영수증 서식(소득세법 시행규칙)에 적어야 해서 받습니다.<br>
+                        · 동의하지 않으실 수 있지만, 그 경우 영수증을 발급해 드릴 수 없습니다.
+                        <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-weight:700; font-size:13.5px; cursor:pointer;"><input type="checkbox" id="rcpt-agree" style="width:18px; height:18px;"> 위 내용에 동의합니다</label>
+                    </div>
+                    <button type="button" id="rcptSubmitBtn" onclick="submitDonationReceipt()" class="action-btn btn-point">신청하기</button>
+                </form>
+            </div>
+        </div>
+
     </main>
      
     <div class="reader-tools" id="readerTools">
@@ -1741,7 +1842,7 @@ Promise.all((H.sheets||[]).map(loadImg)).then(function(imgs){
 </script>
 <script>var _a, _b;
 const bulletinStorage = (() => {
-  const large = /* @__PURE__ */ new Set(["dasibon_musicSheets", "dasibon_bulletinHistory"]);
+  const large = /* @__PURE__ */ new Set(["dasibon_musicSheets", "dasibon_bulletinHistory", "dasibon_published"]);
   const memory = /* @__PURE__ */ new Map();
   let db, queue = Promise.resolve(), warned = false;
   function warning() {
@@ -1905,7 +2006,7 @@ let currentViewerList = [];
 let currentViewerIdx = 0;
 let currentNavPage = 0;
 let isHistoryView = false;
-const store = /*STORE_START*/{"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797586260549,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","handoutSize":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797586260549,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
+const store = /*STORE_START*/{"receiptEnabled":false,"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797586260549,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","handoutSize":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797586260549,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
 (function inflateImagePool(s) {
   var _a2;
   const pool = Array.isArray(s.imagePool) ? s.imagePool : null;
@@ -2081,6 +2182,7 @@ function loadStorage() {
       "logoData",
       "readingEnabled",
       "readingStart",
+      "receiptEnabled",
       "showWorship",
       "showFriday",
       "showDosirak",
@@ -2217,6 +2319,7 @@ function saveToStorage(key) {
 async function startBulletin() {
   switchTab("home");
   await bulletinStorage.ready();
+  try { if (window.publishBeforeStart) await window.publishBeforeStart(); } catch (e) { console.error(e); }
   window.isZoomEventInitialized = false;
   loadStorage();
   initValues();
@@ -2226,6 +2329,7 @@ async function startBulletin() {
   setTimeout(registerBulletinWorker, 1e3);
   initSwipeEvents();
   window.bulletinAppReady = true;
+  try { if (window.publishAfterStart) window.publishAfterStart(); } catch (e) { console.error(e); }
   document.documentElement.removeAttribute("data-bulletin-starting");
 }
 document.addEventListener("DOMContentLoaded", () => startBulletin().catch((e) => {
@@ -2927,12 +3031,21 @@ function openLiveLink(key) {
   window.open(targetUrl, "_blank");
 }
 function toggleAdmin() {
-  if (!isAdminMode) {
-    const password = prompt("\uAD00\uB9AC\uC790 \uBE44\uBC00\uBC88\uD638\uB97C \uC785\uB825\uD558\uC138\uC694:");
-    if (password !== (store.adminPassword || "admin1234")) {
-      alert("\uBE44\uBC00\uBC88\uD638\uAC00 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.");
-      return;
-    }
+  if (!isAdminMode && !window.__adminChecked) {
+    Promise.resolve(window.publishEnsureAdmin ? window.publishEnsureAdmin() : "password").then((ok) => {
+      if (!ok) return;
+      if (ok === "password") {
+        const password = prompt("\uAD00\uB9AC\uC790 \uBE44\uBC00\uBC88\uD638\uB97C \uC785\uB825\uD558\uC138\uC694:");
+        if (password !== (store.adminPassword || "admin1234")) {
+          alert("\uBE44\uBC00\uBC88\uD638\uAC00 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694.");
+          return;
+        }
+      }
+      window.__adminChecked = true;
+      toggleAdmin();
+      window.__adminChecked = false;
+    });
+    return;
   }
   isAdminMode = !isAdminMode;
   const app = document.getElementById("dasibonApp");
@@ -4582,6 +4695,693 @@ function adjustTextSize(amount) {
     renderHome(); fetchStats(true);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+<script id="publish-js">/* ===== 주보 게시 (2026-12-20) =====
+ * 관리자 '게시' → Apps Script가 주보 내용(bulletin.json)과 악보(드라이브 '악보' 폴더)를 저장
+ * 성도 앱 → 열 때 저장본을 먼저 보여 주고, 뒤에서 새 게시본을 확인해 받으면 새로 엽니다.
+ * 배포 파일(index.html)과 게시본 가운데 시각이 늦은 쪽이 화면에 나옵니다.
+ */
+(function () {
+  "use strict";
+  var CFG = window.CHURCH_CONFIG || {}, PCFG = CFG.publish || {};
+  var TOKEN_PREFIX = "drive:", PUB_KEY = "dasibon_published", AUTH_KEY = "dasibon_pubAuth", IDMAP_KEY = "dasibon_sheetIds";
+  var PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" rx="18" fill="#F4F1EA"/><text x="300" y="390" font-family="sans-serif" font-size="30" fill="#8A8FB0" text-anchor="middle">\uC545\uBCF4\uB97C \uBD88\uB7EC\uC624\uB294 \uC911\u2026</text><text x="300" y="440" font-family="sans-serif" font-size="22" fill="#A9AEC8" text-anchor="middle">\uC778\uD130\uB137\uC5D0 \uC5F0\uACB0\uB418\uBA74 \uBCF4\uC785\uB2C8\uB2E4</text></svg>');
+  // 게시로 바뀌는 항목 (교회 로고·구글 연동 주소처럼 설정에 가까운 값은 배포 파일로만 바꿉니다)
+  var PUBLISH_KEYS = ["worshipOrder", "serviceInfo", "churchNews", "bulletinDate", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "musicSheets", "bulletinHistory",
+    "youtubeLink", "dosirakLink", "shortsLink", "fridayLink", "fridayNotice", "badgeEnabled", "mokjangs", "specialRecord", "uiSkin", "seasonMode", "seasonTagline", "seasonTaglineMode",
+    "handoutAccent", "handoutBreak", "handoutOrder", "handoutSize", "readingEnabled", "readingStart", "receiptEnabled", "showWorship", "showFriday", "showDosirak", "showShorts",
+    "extra1Name", "extra1Sub", "extra1Link", "extra1Show", "extra2Name", "extra2Sub", "extra2Link", "extra2Show", "extra3Name", "extra3Sub", "extra3Link", "extra3Show",
+    "extra4Name", "extra4Sub", "extra4Link", "extra4Show", "navWorship", "navFriday", "navDosirak", "navShorts", "subWorship", "subFriday", "subDosirak", "subShorts"];
+
+  var pageVersion = 0, activePublished = 0;
+
+  function scriptUrl() {
+    var u = "";
+    try { u = String(store.globalWebhook || "").trim(); } catch (e) { }
+    return u || String(CFG.scriptUrl || "").trim();
+  }
+  function enabled() { return PCFG.enabled !== false && !!scriptUrl(); }
+  function withQuery(u, q) { return u + (u.indexOf("?") > -1 ? "&" : "?") + q; }
+  function timedFetch(u, opt, ms) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null, timer;
+    if (ctl) opt.signal = ctl.signal;
+    return Promise.race([
+      fetch(u, opt),
+      new Promise(function (_, reject) { timer = setTimeout(function () { if (ctl) ctl.abort(); reject(new Error("timeout")); }, ms); })
+    ]).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function readJSON(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function fmt(ts) {
+    var d = new Date(Number(ts));
+    if (!ts || isNaN(d)) return "";
+    try { return d.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+    catch (e) { return d.toLocaleString(); }
+  }
+  function isFriday(h) { var d = parseDateSafe(h && h.date); return !isNaN(d) && d.getDay() === 5; }
+  function byDateDesc(list) { return list.slice().sort(function (a, b) { return parseDateSafe(b.date) - parseDateSafe(a.date); }); }
+
+  /* ---------------- 악보 그림 저장소 (기기 IndexedDB) ---------------- */
+  var sheetMem = {}, sheetDb = null, failedAt = {}, inflight = {};
+  function sheetDbOpen() {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open("dasibon-sheets-v1", 1), t = setTimeout(function () { res(null); }, 2000);
+        r.onupgradeneeded = function () { r.result.createObjectStore("img"); };
+        r.onsuccess = function () { clearTimeout(t); res(r.result); };
+        r.onerror = r.onblocked = function () { clearTimeout(t); res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function sheetLoadAll() {
+    return new Promise(function (res) {
+      try {
+        var req = sheetDb.transaction("img").objectStore("img").openCursor();
+        req.onsuccess = function () { var c = req.result; if (c) { sheetMem[c.key] = c.value; c["continue"](); } else res(); };
+        req.onerror = function () { res(); };
+      } catch (e) { res(); }
+    });
+  }
+  function sheetPut(id, data) {
+    sheetMem[id] = data;
+    if (!sheetDb) return;
+    try { sheetDb.transaction("img", "readwrite").objectStore("img").put(data, id); } catch (e) { }
+  }
+  function sheetDelete(id) {
+    delete sheetMem[id];
+    if (!sheetDb) return;
+    try { sheetDb.transaction("img", "readwrite").objectStore("img")["delete"](id); } catch (e) { }
+  }
+  function isToken(v) { return typeof v === "string" && v.indexOf(TOKEN_PREFIX) === 0; }
+  function tokenId(v) { return v.slice(TOKEN_PREFIX.length); }
+  function sheetSrc(v) { return isToken(v) ? sheetMem[tokenId(v)] || PLACEHOLDER : v; }
+  function missingIds(list) {
+    var out = [];
+    (list || []).forEach(function (v) { if (isToken(v) && !sheetMem[tokenId(v)] && out.indexOf(tokenId(v)) < 0) out.push(tokenId(v)); });
+    return out;
+  }
+  function fetchSheet(id) {
+    if (inflight[id]) return inflight[id];
+    var u = scriptUrl();
+    if (!u || !navigator.onLine || Date.now() - (failedAt[id] || 0) < 60000) return Promise.resolve(false);
+    inflight[id] = timedFetch(withQuery(u, "action=sheet&id=" + encodeURIComponent(id)), { method: "GET" }, 30000)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.status !== "OK" || !j.data) throw new Error("no sheet");
+        sheetPut(id, "data:" + (j.mime || "image/jpeg") + ";base64," + j.data);
+        return true;
+      })["catch"](function () { failedAt[id] = Date.now(); return false; })
+      .then(function (ok) { delete inflight[id]; return ok; });
+    return inflight[id];
+  }
+  function ensureSheets(list) {
+    var ids = missingIds(list);
+    if (!ids.length) return Promise.resolve(true);
+    return Promise.all(ids.map(fetchSheet)).then(function (rs) {
+      if (rs.some(Boolean)) refreshSheetViews();
+      return rs.every(Boolean);
+    });
+  }
+  function refreshSheetViews() {
+    try { renderMusicSheets(); } catch (e) { }
+    try { var v = document.getElementById("imageViewer"); if (v && v.classList.contains("open-viewer")) updateViewerContent(); } catch (e) { }
+  }
+  // 휴대폰에 미리 둘 악보: 이번 주 + 최근 주일 N건 + 최근 금요 N건
+  function deviceSheetList(musicSheets, history) {
+    var keep = PCFG.deviceKeep || { sunday: 2, friday: 2 }, sun = 0, fri = 0, out = (musicSheets || []).slice();
+    byDateDesc(history || []).forEach(function (h) {
+      if (!(h.musicSheets || []).length) return;
+      if (isFriday(h)) { if (fri++ < (keep.friday || 0)) out = out.concat(h.musicSheets); }
+      else if (sun++ < (keep.sunday || 0)) out = out.concat(h.musicSheets);
+    });
+    return out;
+  }
+  function pruneSheets() {
+    var keepIds = {};
+    deviceSheetList(store.musicSheets, store.bulletinHistory).forEach(function (v) { if (isToken(v)) keepIds[tokenId(v)] = 1; });
+    Object.keys(sheetMem).forEach(function (id) { if (!keepIds[id]) sheetDelete(id); });
+  }
+
+  /* ---------------- 게시본 (기기 저장) ---------------- */
+  function readPublished() {
+    try { var p = JSON.parse(bulletinStorage.getItem(PUB_KEY) || "null"); return p && p.content && Number(p.version) > 0 ? p : null; } catch (e) { return null; }
+  }
+  function writePublished(p) { bulletinStorage.setItem(PUB_KEY, JSON.stringify(p)); }
+
+  // 시작 직전: 기기에 받아 둔 게시본이 배포 파일보다 새것이면 내장 STORE 위에 덮어씁니다.
+  // 그러면 기존 loadStorage가 새 배포본을 받은 것처럼 처리합니다(날짜별 주보 자동 선택 포함).
+  window.publishBeforeStart = async function () {
+    sheetDb = await sheetDbOpen();
+    if (sheetDb) await sheetLoadAll();
+    var p = PCFG.enabled === false ? null : readPublished();
+    var embedded = Number(store.deploymentTimestamp) || 0;
+    if (p && Number(p.version) > embedded) {
+      PUBLISH_KEYS.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(p.content, k)) store[k] = p.content[k]; });
+      store.deploymentTimestamp = Number(p.version);
+      activePublished = Number(p.version);
+    }
+    pageVersion = Number(store.deploymentTimestamp) || 0;
+  };
+
+  window.publishAfterStart = function () {
+    if (!String(store.globalWebhook || "").trim() && CFG.scriptUrl) store.globalWebhook = String(CFG.scriptUrl).trim();
+    renderStamps();
+    setTimeout(function () { ensureSheets(deviceSheetList(store.musicSheets, store.bulletinHistory)).then(pruneSheets, pruneSheets); }, 1200);
+    setTimeout(function () { checkPublished(true); }, 1500);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkPublished(false); });
+    window.addEventListener("online", function () { setTimeout(function () { checkPublished(true); }, 1000); });
+  };
+
+  /* ---------------- 새 게시본 확인 ---------------- */
+  var lastCheck = 0, checking = false;
+  function checkPublished(force) {
+    if (!enabled() || !navigator.onLine || checking) return Promise.resolve(false);
+    if (!force && Date.now() - lastCheck < (Number(PCFG.checkIntervalSec) || 60) * 1000) return Promise.resolve(false);
+    checking = true; lastCheck = Date.now();
+    return timedFetch(withQuery(scriptUrl(), "action=bulletin&since=" + pageVersion), { method: "GET" }, Number(PCFG.fetchTimeoutMs) || 8000)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.status !== "OK" || j.unchanged || !j.content) return false;
+        var v = Number(j.version) || 0;
+        if (v <= pageVersion) return false;
+        writePublished({ version: v, content: j.content, at: Date.now() });
+        var pre = deviceSheetList(j.content.musicSheets, j.content.bulletinHistory);
+        return bulletinStorage.flush()
+          .then(function () { return Promise.race([ensureSheets(pre), new Promise(function (r) { setTimeout(r, 15000); })]); })
+          .then(function () { announce(v); return true; });
+      })["catch"](function () { return false; })
+      .then(function (r) { checking = false; return r; });
+  }
+  window.publishCheckNow = function () { return checkPublished(true); };
+
+  function showNotice(text, label, action) {
+    var box = document.getElementById("publishNotice");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "publishNotice";
+      box.setAttribute("role", "status");
+      box.style.cssText = 'position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);z-index:10001;background:#1E1F4B;color:white;border-radius:16px;padding:11px 18px;font:600 13.5px/1.55 "Noto Sans KR",sans-serif;text-align:center;word-break:keep-all;box-shadow:0 8px 24px -8px #1E1F4Baa;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap';
+      document.body.appendChild(box);
+    }
+    box.replaceChildren(document.createTextNode(text));
+    if (action) {
+      var b = document.createElement("button");
+      b.textContent = label;
+      b.style.cssText = "margin-left:10px;padding:8px 12px;border-radius:8px;border:0;background:#D9A441;color:#1E1F4B;font-weight:800";
+      b.onclick = action;
+      box.appendChild(b);
+    }
+  }
+  function announce(v) {
+    var busy = !!document.querySelector("#dasibonApp.is-admin");
+    try { if (isHistoryView) busy = true; } catch (e) { }
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) busy = true;
+    try { if (sessionStorage.getItem("dasibon-pub-reloaded") === String(v)) busy = true; } catch (e) { }
+    if (busy) { showNotice("\uC0C8 \uC8FC\uBCF4\uAC00 \uAC8C\uC2DC\uB418\uC5C8\uC2B5\uB2C8\uB2E4.", "\uC0C8 \uC8FC\uBCF4 \uC5F4\uAE30", function () { reloadFor(v); }); return; }
+    reloadFor(v);
+  }
+  function reloadFor(v) {
+    try { sessionStorage.setItem("dasibon-pub-reloaded", String(v)); } catch (e) { }
+    bulletinStorage.flush().then(function () { location.reload(); });
+  }
+
+  /* ---------------- 관리자 인증 ---------------- */
+  function readAuth() {
+    var t = readJSON(AUTH_KEY, null);
+    return t && t.token && Number(t.exp) > Date.now() + 60000 ? t : null;
+  }
+  function deviceId() {
+    var d = null;
+    try { d = localStorage.getItem("dasibon_pub_device"); } catch (e) { }
+    if (!d) { d = "a" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { localStorage.setItem("dasibon_pub_device", d); } catch (e) { } }
+    return d;
+  }
+  function post(body, ms) {
+    return timedFetch(scriptUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }, ms || 90000)
+      .then(function (r) { return r.json(); });
+  }
+  function isLegacyServer(j) { return !!j && j.status === "SUCCESS" && j.ok === undefined; }
+  function message(j) {
+    var code = j && j.code;
+    if (code === "BAD_KEY") return "\uAC8C\uC2DC \uD0A4\uAC00 \uB9DE\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.";
+    if (code === "LOCKED") return "\uC798\uBABB\uB41C \uD0A4\uAC00 \uC5EC\uB7EC \uBC88 \uC785\uB825\uB418\uC5B4 10\uBD84 \uB3D9\uC548 \uC7A0\uACBC\uC2B5\uB2C8\uB2E4.";
+    if (code === "NO_KEY") return "\uC544\uC9C1 \uAC8C\uC2DC \uD0A4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. \uAD6C\uAE00 \uC2DC\uD2B8 \uBA54\uB274 [\uC2A4\uB9C8\uD2B8 \uC8FC\uBCF4] \u2192 [\uAC8C\uC2DC \uD0A4 \uC815\uD558\uAE30]\uC5D0\uC11C \uBA3C\uC800 \uC815\uD574 \uC8FC\uC138\uC694.";
+    if (code === "AUTH") return "\uAD00\uB9AC\uC790 \uD655\uC778\uC774 \uB9CC\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.";
+    if (code === "TOO_BIG") return "\uB0B4\uC6A9\uC774\uB098 \uADF8\uB9BC\uC774 \uB108\uBB34 \uCEE4\uC11C \uC62C\uB9AC\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.";
+    if (code === "NOT_IMAGE" || code === "BAD_IMAGE") return "\uADF8\uB9BC \uD30C\uC77C\uC774 \uC544\uB2D9\uB2C8\uB2E4.";
+    if (isLegacyServer(j)) return "\uAD6C\uAE00 Apps Script\uAC00 \uC544\uC9C1 \uAC8C\uC2DC \uAE30\uB2A5\uC774 \uC5C6\uB294 \uC608\uC804 \uBC84\uC804\uC785\uB2C8\uB2E4. \uC0C8 \uBC84\uC804\uC73C\uB85C \uBC30\uD3EC\uD574 \uC8FC\uC138\uC694.";
+    return "\uC800\uC7A5\uC18C\uC5D0\uC11C \uC624\uB958\uAC00 \uB0AC\uC2B5\uB2C8\uB2E4" + (j && j.message ? " (" + j.message + ")" : "") + ".";
+  }
+  function askSecret(title, desc) {
+    return new Promise(function (resolve) {
+      var wrap = document.createElement("div");
+      wrap.id = "publishKeyDialog";
+      wrap.style.cssText = "position:fixed;inset:0;z-index:10002;background:rgba(20,22,50,.45);display:flex;align-items:center;justify-content:center;padding:20px";
+      wrap.innerHTML = '<form style="background:#fff;border-radius:18px;padding:22px;width:100%;max-width:360px;font-family:\'Noto Sans KR\',sans-serif;box-shadow:0 20px 50px -20px #1E1F4B"><b style="display:block;font-size:17px;color:#1E1F4B;margin-bottom:6px"></b><p style="font-size:13.5px;color:#555;margin:0 0 12px;line-height:1.6"></p><input type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #CBD0E3;border-radius:10px;font-size:16px"><div style="display:flex;gap:8px;margin-top:14px"><button type="button" data-x style="flex:1;padding:12px;border-radius:10px;border:1px solid #CBD0E3;background:#fff;font-weight:700">\uCDE8\uC18C</button><button type="submit" style="flex:1;padding:12px;border-radius:10px;border:0;background:#1E1F4B;color:#fff;font-weight:800">\uD655\uC778</button></div></form>';
+      wrap.querySelector("b").textContent = title;
+      wrap.querySelector("p").textContent = desc;
+      var input = wrap.querySelector("input");
+      function done(v) { wrap.remove(); resolve(v); }
+      wrap.querySelector("[data-x]").onclick = function () { done(null); };
+      wrap.querySelector("form").onsubmit = function (ev) { ev.preventDefault(); done(input.value.trim() || null); };
+      document.body.appendChild(wrap);
+      setTimeout(function () { input.focus(); }, 50);
+    });
+  }
+  // allowLegacy: 예전 Apps Script(게시 기능 없음)일 때 관리자 모드는 열어 줌 (잠김 방지)
+  function authenticate(allowLegacy) {
+    if (readAuth()) return Promise.resolve(true);
+    if (!navigator.onLine) { alert("\uAD00\uB9AC\uC790 \uD655\uC778\uC5D0\uB294 \uC778\uD130\uB137 \uC5F0\uACB0\uC774 \uD544\uC694\uD569\uB2C8\uB2E4."); return Promise.resolve(false); }
+    return askSecret("\uAD00\uB9AC\uC790 \uD655\uC778", "\uAC8C\uC2DC \uD0A4\uB97C \uC785\uB825\uD558\uC138\uC694. \uC774 \uAE30\uAE30\uB294 30\uC77C \uB3D9\uC548 \uB2E4\uC2DC \uBB3B\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.").then(function (key) {
+      if (!key) return false;
+      return post({ action: "auth", key: key, device: deviceId() }, 20000).then(function (j) {
+        if (j && j.ok && j.token) { writeJSON(AUTH_KEY, { token: j.token, exp: j.expires }); return true; }
+        if (allowLegacy && PCFG.passwordFallback && (isLegacyServer(j) || (j && j.code === "NO_KEY"))) {
+          if (j && j.code === "NO_KEY") alert("\uC544\uC9C1 \uAC8C\uC2DC \uD0A4\uAC00 \uC5C6\uC5B4 \uAD00\uB9AC\uC790 \uBE44\uBC00\uBC88\uD638\uB85C \uB4E4\uC5B4\uAC11\uB2C8\uB2E4. \uAD6C\uAE00 \uC2DC\uD2B8 \uBA54\uB274 [\uC2A4\uB9C8\uD2B8 \uC8FC\uBCF4] \u2192 [\uAC8C\uC2DC \uD0A4 \uC815\uD558\uAE30]\uC5D0\uC11C \uD0A4\uB97C \uC815\uD558\uBA74 \uAC8C\uC2DC\uD558\uAE30\uB97C \uC4F8 \uC218 \uC788\uC2B5\uB2C8\uB2E4.");
+          return "password";
+        }
+        if (allowLegacy && isLegacyServer(j)) {
+          alert("\uAD6C\uAE00 Apps Script\uAC00 \uC544\uC9C1 \uC608\uC804 \uBC84\uC804\uC774\uB77C \uD0A4 \uD655\uC778 \uC5C6\uC774 \uAD00\uB9AC\uC790 \uBAA8\uB4DC\uB97C \uC5FD\uB2C8\uB2E4. Apps Script\uB97C \uC0C8 \uBC84\uC804\uC73C\uB85C \uBC30\uD3EC\uD574 \uC8FC\uC138\uC694.");
+          return true;
+        }
+        alert(message(j)); return false;
+      }, function () { alert("\uC800\uC7A5\uC18C\uC5D0 \uC5F0\uACB0\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC778\uD130\uB137\uACFC \uAD6C\uAE00 \uC5F0\uB3D9 \uC8FC\uC18C\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694."); return false; });
+    });
+  }
+  // 관리자 모드 들어가기 (toggleAdmin에서 부름)
+  window.publishEnsureAdmin = function () {
+    if (readAuth()) return Promise.resolve(true);
+    if (!scriptUrl()) {
+      if (PCFG.passwordFallback) return Promise.resolve("password");
+      alert("\uAD6C\uAE00 \uC5F0\uB3D9 \uC8FC\uC18C(Apps Script)\uAC00 \uC544\uC9C1 \uC5C6\uC5B4 \uCC98\uC74C \uC124\uC815 \uBAA8\uB4DC\uB85C \uAD00\uB9AC\uC790 \uD654\uBA74\uC744 \uC5FD\uB2C8\uB2E4. \uC8FC\uC18C\uB97C \uB123\uACE0 \uAC8C\uC2DC \uD0A4\uB97C \uC815\uD55C \uB4A4\uC5D0\uB294 \uD0A4\uB85C \uB4E4\uC5B4\uC624\uAC8C \uB429\uB2C8\uB2E4.");
+      return Promise.resolve(true);
+    }
+    return authenticate(true);
+  };
+  function callAuthed(body, ms) {
+    var go = function () { var t = readAuth(); body.token = t ? t.token : ""; return post(body, ms); };
+    var start = readAuth() ? Promise.resolve(true) : authenticate(false);
+    return start.then(function (ok) {
+      if (!ok) return { ok: false, code: "CANCEL" };
+      return go().then(function (j) {
+        if (j && j.code === "AUTH") {
+          try { localStorage.removeItem(AUTH_KEY); } catch (e) { }
+          return authenticate(false).then(function (ok2) { return ok2 ? go() : { ok: false, code: "CANCEL" }; });
+        }
+        return j || { ok: false };
+      });
+    });
+  }
+
+  /* ---------------- 게시 ---------------- */
+  function hashOf(s) {
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      });
+    }
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return Promise.resolve("f" + (h >>> 0).toString(16) + "_" + s.length);
+  }
+  function upsertCurrent() {
+    var now = new Date();
+    var dateStr = store.bulletinDate || (now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0"));
+    var old = (store.bulletinHistory || []).filter(function (h) { return h.date === dateStr; })[0];
+    store.bulletinHistory = (store.bulletinHistory || []).filter(function (h) { return h.date !== dateStr; });
+    store.bulletinHistory.unshift({
+      id: old ? old.id : Date.now(), date: dateStr,
+      worshipOrder: store.worshipOrder, serviceInfo: store.serviceInfo, biblePassage: store.biblePassage, bibleHeading: store.bibleHeading,
+      sermonTitle: store.sermonTitle, preacher: store.preacher, summary: store.summary, questions: store.questions, churchNews: store.churchNews,
+      fridayLink: store.fridayLink || "", fridayNotice: store.fridayNotice || "", youtubeLink: store.youtubeLink || "",
+      dosirakLink: store.dosirakLink || "", shortsLink: store.shortsLink || "", musicSheets: (store.musicSheets || []).slice()
+    });
+    store.bulletinHistory.sort(function (a, b) { return parseDateSafe(b.date) - parseDateSafe(a.date); });
+  }
+  async function uploadPendingSheets(progress) {
+    var idMap = readJSON(IDMAP_KEY, {}), seen = {}, count = 0;
+    async function convert(v) {
+      if (typeof v !== "string" || v.indexOf("data:image/") !== 0) return v;
+      if (seen[v]) return seen[v];
+      var h = await hashOf(v), id = idMap[h];
+      if (!id) {
+        progress(++count);
+        var j = await callAuthed({ action: "uploadSheet", data: v, name: (store.bulletinDate || "") + " \uC545\uBCF4" }, 120000);
+        if (!j || !j.ok || !j.id) throw new Error(j && j.code === "CANCEL" ? "\uAD00\uB9AC\uC790 \uD655\uC778\uC744 \uCDE8\uC18C\uD588\uC2B5\uB2C8\uB2E4." : message(j));
+        id = j.id; idMap[h] = id; writeJSON(IDMAP_KEY, idMap);
+      }
+      sheetPut(id, v);
+      seen[v] = TOKEN_PREFIX + id;
+      return seen[v];
+    }
+    async function convertList(list) { var out = []; for (var i = 0; i < (list || []).length; i++) out.push(await convert(list[i])); return out; }
+    store.musicSheets = await convertList(store.musicSheets);
+    var keep = Number(PCFG.keepSheetHistory) || 0, hist = byDateDesc(store.bulletinHistory || []);
+    for (var i = 0; i < hist.length; i++) {
+      if (keep && i >= keep) continue;
+      if ((hist[i].musicSheets || []).length) hist[i].musicSheets = await convertList(hist[i].musicSheets);
+    }
+  }
+  function buildContent() {
+    var c = {}, keep = Number(PCFG.keepSheetHistory) || 0;
+    PUBLISH_KEYS.forEach(function (k) { if (k in store) c[k] = store[k]; });
+    var plain = function (list) { return (list || []).filter(function (v) { return typeof v === "string" && v.indexOf("data:") !== 0; }); };
+    c.musicSheets = plain(store.musicSheets);
+    c.bulletinHistory = byDateDesc(store.bulletinHistory || []).map(function (h, i) {
+      var o = Object.assign({}, h), ms = plain(h.musicSheets);
+      if ((keep && i >= keep) || (!ms.length && (h.musicSheets || []).length)) { o.musicSheets = []; if ((h.musicSheets || []).length || h.sheetsExpired) o.sheetsExpired = true; }
+      else o.musicSheets = ms;
+      return o;
+    });
+    return c;
+  }
+  function setBtn(text) {
+    var b = document.getElementById("publishBtn");
+    if (!b) return;
+    if (!b.dataset.label) b.dataset.label = b.innerHTML;
+    b.disabled = !!text;
+    b.style.opacity = text ? ".7" : "";
+    b.innerHTML = text ? '<i class="fa-solid fa-spinner fa-spin"></i> ' + text : b.dataset.label;
+  }
+  var publishing = false;
+  window.publishBulletin = async function () {
+    if (publishing) return;
+    if (!scriptUrl()) { alert("\uAD6C\uAE00 \uC5F0\uB3D9 \uC8FC\uC18C(Apps Script)\uB97C \uBA3C\uC800 \uB123\uC5B4 \uC8FC\uC138\uC694."); return; }
+    if (!navigator.onLine) { alert("\uAC8C\uC2DC\uD558\uB824\uBA74 \uC778\uD130\uB137 \uC5F0\uACB0\uC774 \uD544\uC694\uD569\uB2C8\uB2E4."); return; }
+    if (!confirm("[" + (store.bulletinDate || "\uC624\uB298") + "] \uC8FC\uBCF4\uB97C \uAC8C\uC2DC\uD560\uAE4C\uC694?\n\uC131\uB3C4\uB2D8\uB4E4 \uC571\uC740 \uB2E4\uC74C\uC5D0 \uC5F4 \uB54C \uC0C8 \uB0B4\uC6A9\uC73C\uB85C \uBC14\uB01D\uB2C8\uB2E4.")) return;
+    publishing = true;
+    try {
+      setBtn("\uAD00\uB9AC\uC790 \uD655\uC778 \uC911\u2026");
+      if (!readAuth() && !(await authenticate(false))) return;
+      upsertCurrent();
+      setBtn("\uC545\uBCF4 \uC62C\uB9AC\uB294 \uC911\u2026");
+      await uploadPendingSheets(function (n) { setBtn("\uC545\uBCF4 \uC62C\uB9AC\uB294 \uC911\u2026 (" + n + ")"); });
+      saveToStorage("musicSheets");
+      saveToStorage("bulletinHistory");
+      setBtn("\uB0B4\uC6A9 \uC62C\uB9AC\uB294 \uC911\u2026");
+      var content = buildContent();
+      var j = await callAuthed({ action: "publish", content: content }, 90000);
+      if (!j || !j.ok || !j.version) throw new Error(j && j.code === "CANCEL" ? "\uAD00\uB9AC\uC790 \uD655\uC778\uC744 \uCDE8\uC18C\uD588\uC2B5\uB2C8\uB2E4." : message(j));
+      var v = Number(j.version);
+      writePublished({ version: v, content: content, at: Date.now() });
+      store.deploymentTimestamp = v;
+      saveToStorage("deploymentTimestamp");
+      pageVersion = v; activePublished = v;
+      try { sessionStorage.setItem("dasibon-pub-reloaded", String(v)); } catch (e) { }
+      await bulletinStorage.flush();
+      try { renderBulletinHistoryList(); } catch (e) { }
+      renderStamps();
+      alert("\uAC8C\uC2DC \uC644\uB8CC! (" + fmt(v) + ")\n\uC131\uB3C4\uB2D8\uB4E4 \uC571\uC740 \uB2E4\uC74C\uC5D0 \uC5F4\uAC70\uB098 \uB2E4\uC2DC \uD654\uBA74\uC5D0 \uB744\uC6B8 \uB54C \uC0C8 \uC8FC\uBCF4\uB85C \uBC14\uB01D\uB2C8\uB2E4.");
+    } catch (e) {
+      alert("\uAC8C\uC2DC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.\n" + (e && e.message ? e.message : e));
+    } finally {
+      publishing = false;
+      setBtn(null);
+    }
+  };
+  window.publishAddDriveLink = async function () {
+    var link = prompt("\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC788\uB294 \uC545\uBCF4 \uADF8\uB9BC\uC758 \uACF5\uC720 \uB9C1\uD06C\uB97C \uBD99\uC5EC \uB123\uC5B4 \uC8FC\uC138\uC694.");
+    if (!link) return;
+    var m = /\/d\/([A-Za-z0-9_-]{20,})/.exec(link) || /[?&]id=([A-Za-z0-9_-]{20,})/.exec(link);
+    if (!m) { alert("\uB9C1\uD06C\uC5D0\uC11C \uB4DC\uB77C\uC774\uBE0C \uD30C\uC77C\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."); return; }
+    var j = await callAuthed({ action: "uploadSheet", sourceId: m[1] }, 60000)["catch"](function () { return { ok: false }; });
+    if (!j || !j.ok || !j.id) { if (!(j && j.code === "CANCEL")) alert(message(j)); return; }
+    store.musicSheets.push(TOKEN_PREFIX + j.id);
+    saveToStorage("musicSheets");
+    await ensureSheets([TOKEN_PREFIX + j.id]);
+    renderMusicSheets();
+    alert("\uC545\uBCF4\uB97C \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4. \uAC8C\uC2DC\uD558\uBA74 \uC131\uB3C4\uB2D8\uB4E4\uAED8 \uBCF4\uC785\uB2C8\uB2E4.");
+  };
+  window.publishForgetDevice = function () {
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) { }
+    alert("\uC774 \uAE30\uAE30\uC758 \uAD00\uB9AC\uC790 \uAD8C\uD55C\uC744 \uC9C0\uC6E0\uC2B5\uB2C8\uB2E4. \uB2E4\uC74C\uC5D0\uB294 \uAC8C\uC2DC \uD0A4\uB97C \uB2E4\uC2DC \uC785\uB825\uD569\uB2C8\uB2E4.");
+  };
+
+  /* ---------------- 표시 ---------------- */
+  function renderStamps() {
+    var s = document.getElementById("publishStamp");
+    if (s) s.textContent = activePublished ? "\uB9C8\uC9C0\uB9C9 \uAC8C\uC2DC " + fmt(activePublished) : "\uC774 \uAE30\uAE30\uB294 \uBC30\uD3EC \uD30C\uC77C \uB0B4\uC6A9\uC744 \uBCF4\uACE0 \uC788\uC2B5\uB2C8\uB2E4 (\uAC8C\uC2DC\uBCF8 \uC5C6\uC74C)";
+    var panel = document.getElementById("panel-records"), m = document.getElementById("publishMemberStamp");
+    if (panel && !m) {
+      m = document.createElement("p");
+      m.id = "publishMemberStamp";
+      m.style.cssText = "text-align:center;font-size:11.5px;color:var(--text-muted,#8A8FB0);margin:18px 0 6px";
+      panel.appendChild(m);
+    }
+    if (m) { m.textContent = activePublished ? "\uC8FC\uBCF4 \uAC8C\uC2DC " + fmt(activePublished) : ""; m.style.display = activePublished ? "" : "none"; }
+    try { renderBuildStamp(); } catch (e) { }
+  }
+
+  /* ---------------- 기존 기능에 끼워 넣기 (원래 함수는 그대로 두고 감쌈) ---------------- */
+  var origRenderMusic = renderMusicSheets;
+  renderMusicSheets = function () {
+    origRenderMusic.apply(this, arguments);
+    var area = document.getElementById("musicSheetArea");
+    if (area) area.querySelectorAll("img").forEach(function (img) {
+      var v = img.getAttribute("src");
+      if (isToken(v)) img.setAttribute("src", sheetSrc(v));
+    });
+    if (missingIds(store.musicSheets).length) ensureSheets(store.musicSheets);
+  };
+  // 악보 크게 보기(전체화면): 드라이브 악보 표식을 실제 그림으로 바꿔 보여 줌
+  var origUpdateViewer = updateViewerContent;
+  updateViewerContent = function () {
+    origUpdateViewer.apply(this, arguments);
+    try {
+      var img = document.getElementById("viewerImg");
+      var v = (currentViewerList || [])[currentViewerIdx];
+      if (img && isToken(v)) {
+        img.src = sheetSrc(v);
+        if (!sheetMem[tokenId(v)]) ensureSheets([v]);
+      }
+    } catch (e) { }
+  };
+  var origHandoutData = handoutData;
+  handoutData = function () {
+    var d = origHandoutData.apply(this, arguments);
+    d.sheets = (d.sheets || []).map(sheetSrc).filter(function (v) { return v !== PLACEHOLDER; });
+    return d;
+  };
+  var origOpenHandout = openHandout;
+  openHandout = function () {
+    if (missingIds(store.musicSheets).length && navigator.onLine) {
+      ensureSheets(store.musicSheets);
+      alert("\uC545\uBCF4 \uADF8\uB9BC\uC744 \uBC1B\uB294 \uC911\uC785\uB2C8\uB2E4. \uC7A0\uC2DC \uD6C4 \uB2E4\uC2DC \uB20C\uB7EC \uC8FC\uC138\uC694.");
+      return;
+    }
+    return origOpenHandout.apply(this, arguments);
+  };
+  var origCompact = compactStoreForDeployment;
+  compactStoreForDeployment = function (src) {
+    var data = function (list) { return (list || []).map(function (v) { return isToken(v) && sheetMem[tokenId(v)] ? sheetMem[tokenId(v)] : v; }); };
+    var copy = Object.assign({}, src, { musicSheets: data(src.musicSheets) });
+    copy.bulletinHistory = (src.bulletinHistory || []).map(function (h) { return Object.assign({}, h, { musicSheets: data(h.musicSheets) }); });
+    var out = origCompact(copy);
+    // 배포 파일에서도 드라이브에 있는 지난 악보는 번호로 남겨 둡니다(인터넷 연결 시 열람)
+    (out.bulletinHistory || []).forEach(function (h, i) {
+      var orig = (src.bulletinHistory || [])[i] || {}, list = orig.musicSheets || [];
+      if (h.sheetsExpired && !orig.sheetsExpired && list.length && list.every(isToken)) { h.musicSheets = list.slice(); delete h.sheetsExpired; }
+    });
+    return out;
+  };
+  var origClean = cleanDeployment;
+  cleanDeployment = function (root) {
+    origClean.apply(this, arguments);
+    ["publishNotice", "publishMemberStamp", "publishKeyDialog"].forEach(function (id) { var n = root.querySelector("#" + id); if (n) n.remove(); });
+    var b = root.querySelector("#publishBtn");
+    if (b) { b.removeAttribute("disabled"); b.removeAttribute("style"); if (b.dataset.label) { b.innerHTML = b.dataset.label; b.removeAttribute("data-label"); } }
+    var s = root.querySelector("#publishStamp");
+    if (s) s.textContent = "";
+  };
+  var origBuildStamp = renderBuildStamp;
+  renderBuildStamp = function () {
+    origBuildStamp.apply(this, arguments);
+    var el = document.getElementById("buildStamp");
+    if (!el) return;
+    var de = document.documentElement;
+    el.textContent = "\uC8FC\uBCF4 \uBC84\uC804 " + (de.dataset.pwaBuild || "") + " \u00B7 \uBC30\uD3EC " + (fmt(de.dataset.bulletinRelease) || "-") +
+      (activePublished ? " \u00B7 \uAC8C\uC2DC " + fmt(activePublished) : "") + " \u00B7 \uD654\uBA74 \uD3ED " + innerWidth + "px";
+  };
+})();
+</script>
+<script id="receipt-js">
+/* 기부금 영수증 신청: 입력값은 이 기기 어디에도 저장하지 않고 Apps Script로 바로 보냅니다. */
+(function () {
+  var CFG = (window.CHURCH_CONFIG && window.CHURCH_CONFIG.receipt) || {};
+  var hub = document.getElementById("hubReceipt");
+  if (!CFG.enabled) { if (hub) hub.style.display = "none"; return; }
+  try { if (typeof RECORD_TABS !== "undefined" && RECORD_TABS.indexOf("receipt") < 0) RECORD_TABS.push("receipt"); } catch (e) { }
+  // 켜고 끄기 (성경 통독과 같은 방식: 관리자가 켜고 게시하면 성도 화면에 보임)
+  function rcptOn() { return typeof store !== "undefined" && store.receiptEnabled === true; }
+  function isAdmin() { return typeof isAdminMode !== "undefined" && isAdminMode; }
+  function applyVis() {
+    document.documentElement.classList.toggle("rcpt-on", rcptOn());
+    var cb = document.getElementById("input-rcptEnabled"); if (cb) cb.checked = rcptOn();
+    var st = document.getElementById("rcptEnabledStatus");
+    if (st) st.innerHTML = rcptOn() ? "<b>켜짐</b> · 성도님들 화면 '나의 기록'에 신청 칸이 보입니다. (게시해야 반영)" : "<b>꺼짐</b> · 성도님들에게는 보이지 않습니다. (관리자에게는 흐리게 보입니다)";
+  }
+  window.rcptSetEnabled = function (v) {
+    store.receiptEnabled = !!v;
+    try { saveToStorage("receiptEnabled"); } catch (e) { }
+    applyVis();
+  };
+  window.rcptApplyVis = applyVis;
+  applyVis();
+  (function waitReady(n) { if (window.bulletinAppReady) { applyVis(); return; } if (n < 600) setTimeout(function () { waitReady(n + 1); }, 100); })(0);
+  if (typeof switchTab === "function") {
+    var origSwitch = switchTab;
+    switchTab = function (tabId) {
+      if (tabId === "receipt" && !rcptOn() && !isAdmin()) tabId = "records";
+      return origSwitch.call(this, tabId);
+    };
+  }
+  var ky = document.getElementById("rcptKeepYears"); if (ky && CFG.retentionYears) ky.textContent = String(CFG.retentionYears);
+  var FIELDS = ["rcpt-name", "rcpt-addr", "rcpt-idno", "rcpt-note", "rcpt-hp"];
+  function el(id) { return document.getElementById(id); }
+  function url() {
+    var s = (typeof store !== "undefined" && store && store.globalWebhook) || (window.CHURCH_CONFIG && window.CHURCH_CONFIG.scriptUrl) || "";
+    return String(s).trim();
+  }
+  function withQuery(u, q) { return u + (u.indexOf("?") < 0 ? "?" : "&") + q; }
+  function timed(u, opt, ms) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    if (ctl) opt.signal = ctl.signal;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+    return fetch(u, opt).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function clearForm() {
+    FIELDS.forEach(function (id) { var x = el(id); if (x) x.value = ""; });
+    var a = el("rcpt-agree"); if (a) a.checked = false;
+  }
+  function status(msg, bad) {
+    var s = el("rcptStatus"); if (!s) return;
+    s.textContent = msg || ""; s.style.display = msg ? "block" : "none";
+    s.style.background = bad ? "#FFF5F5" : ""; s.style.borderColor = bad ? "#FEB2B2" : ""; s.style.color = bad ? "#9B2C2C" : "";
+  }
+  function digits(v) { return String(v || "").replace(/[^0-9]/g, ""); }
+  function fmtTime(d) {
+    var h = d.getHours(), ap = h < 12 ? "오전" : "오후", hh = h % 12 || 12;
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + ap + " " + hh + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  // 기기에 남지 않게: 화면을 떠나거나 앱을 내릴 때 비움 (뒤로 가기 캐시 포함)
+  window.addEventListener("pagehide", clearForm);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && !window.__rcptSending) clearForm(); });
+  window.addEventListener("pageshow", function (ev) { if (ev.persisted) clearForm(); });
+  var idIn = el("rcpt-idno");
+  if (idIn) idIn.addEventListener("input", function () {
+    var d = digits(idIn.value), hint = el("rcptIdHint");
+    if (!hint) return;
+    hint.textContent = d.length === 13 ? "주민등록번호 13자리 확인" : d.length === 10 ? "사업자번호 10자리 확인" : "개인은 주민등록번호 13자리, 사업자는 사업자번호 10자리";
+  });
+
+  window.submitDonationReceipt = function () {
+    var name = el("rcpt-name").value.trim(), addr = el("rcpt-addr").value.trim(), idno = digits(el("rcpt-idno").value);
+    var note = el("rcpt-note").value.trim(), agree = el("rcpt-agree").checked, hp = el("rcpt-hp").value;
+    if (!rcptOn() && !isAdmin()) { alert("지금은 기부금 영수증 신청을 받지 않습니다."); return; }
+    if (!name) { alert("이름 또는 상호명을 적어 주세요."); return; }
+    if (addr.length < 5) { alert("주소를 적어 주세요."); return; }
+    if (idno.length !== 13 && idno.length !== 10) { alert("주민등록번호 13자리 또는 사업자번호 10자리를 확인해 주세요."); return; }
+    if (!agree) { alert("개인정보 수집·이용에 동의해 주셔야 신청할 수 있습니다."); return; }
+    var u = url();
+    if (!u) { alert("아직 신청을 받을 준비가 되지 않았습니다. 교회에 문의해 주세요."); return; }
+    if (!navigator.onLine) { alert("인터넷에 연결된 상태에서 신청해 주세요."); return; }
+    var btn = el("rcptSubmitBtn"); btn.disabled = true; btn.textContent = "보내는 중...";
+    window.__rcptSending = true;
+    status("");
+    // 1) 서버가 이 신청을 받을 수 있는지 먼저 확인 (예전 Apps Script로는 절대 보내지 않음)
+    timed(withQuery(u, "action=receiptInfo"), { method: "GET", cache: "no-store" }, 10000)
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var info = null; try { info = JSON.parse(txt); } catch (e) { info = null; }
+        if (!info || info.status !== "OK" || !info.receipt) throw { code: "NOT_READY" };
+        return timed(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, cache: "no-store",
+          body: JSON.stringify({ action: "donationReceipt", name: name, address: addr, idNumber: idno, note: note, agree: true, website: hp }) }, 20000);
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw { code: (j && j.code) || "ERROR" };
+        idno = ""; clearForm();
+        status("✅ " + fmtTime(new Date()) + "에 신청이 접수되었습니다." + (j.ticket ? " (접수번호 " + j.ticket + ")" : "") + "\n교회에서 확인한 뒤 영수증을 준비해 드립니다.");
+      })["catch"](function (e) {
+        var c = e && e.code;
+        var msg = c === "NOT_READY" ? "아직 신청을 받을 준비가 되지 않았습니다. 교회에 문의해 주세요."
+          : c === "BUSY" ? "신청이 잠시 몰려 있습니다. 1~2분 뒤 다시 눌러 주세요."
+          : c === "BAD_INPUT" ? "적으신 내용을 다시 확인해 주세요."
+          : "보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+        status(msg, true);
+      })
+      .then(function () { window.__rcptSending = false; btn.disabled = false; btn.textContent = "신청하기"; });
+  };
+
+  // 배포 파일을 만들 때 신청 화면에 남은 글이 없도록
+  if (typeof cleanDeployment === "function") {
+    var origClean = cleanDeployment;
+    cleanDeployment = function (root) {
+      var r = origClean.apply(this, arguments);
+      try {
+        var st = root && root.querySelector("#rcptStatus"); if (st) { st.textContent = ""; st.style.display = "none"; }
+        FIELDS.forEach(function (id) { var x = root && root.querySelector("#" + id); if (x) { x.removeAttribute("value"); x.textContent = ""; } });
+        var a = root && root.querySelector("#rcpt-agree"); if (a) { a.removeAttribute("checked"); }
+      } catch (e) { }
+      return r;
+    };
+  }
+})();
+</script>
+<script id="import-js">
+/* 예전 주보 파일(index.html)의 내용을 새 버전으로 옮기기 */
+(function () {
+  var SKIP = { deploymentTimestamp: 1, imagePool: 1, logoInDom: 1 };
+  function readStore(html) {
+    var a = html.indexOf("/*STORE_START*/"), b = html.indexOf("/*STORE_END*/");
+    if (a < 0 || b < 0 || b <= a) return null;
+    var s = JSON.parse(html.slice(a + 15, b));
+    if (!s || typeof s !== "object" || Array.isArray(s)) return null;
+    var pool = Array.isArray(s.imagePool) ? s.imagePool : null;
+    var f = function (v) { return typeof v === "string" && v.indexOf("@img:") === 0 ? (pool ? pool[+v.slice(5)] || "" : "") : v; };
+    if (Array.isArray(s.musicSheets)) s.musicSheets = s.musicSheets.map(f).filter(Boolean);
+    if (Array.isArray(s.bulletinHistory)) s.bulletinHistory.forEach(function (h) { if (h && Array.isArray(h.musicSheets)) h.musicSheets = h.musicSheets.map(f).filter(Boolean); });
+    if (typeof s.logoData === "string" && s.logoData.indexOf("@img:") === 0) s.logoData = f(s.logoData);
+    if (s.logoInDom && !s.logoData) {
+      try {
+        var doc = new DOMParser().parseFromString(html, "text/html"), img = doc.getElementById("mainAppLogo");
+        var src = img && img.getAttribute("src") || "";
+        if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(src) && src.length > 200) s.logoData = src;
+      } catch (e) { }
+    }
+    return s;
+  }
+  window.importOldBulletin = function (input) {
+    var file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+    if (file.size > 60 * 1024 * 1024) { alert("파일이 너무 큽니다."); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var old = null;
+      try { old = readStore(String(reader.result || "")); } catch (e) { old = null; }
+      if (!old) { alert("스마트 주보 파일이 아닌 것 같습니다. 서버에 올려 쓰던 index.html을 골라 주세요."); return; }
+      var keys = Object.keys(old).filter(function (k) { return !SKIP[k] && Object.prototype.hasOwnProperty.call(store, k); });
+      var hist = Array.isArray(old.bulletinHistory) ? old.bulletinHistory.length : 0;
+      var msg = "예전 파일에서 이 내용을 옮겨 옵니다.\n\n· 교회 이름: " + (old.churchName || "(없음)") + "\n· 이번 주 설교: " + (old.sermonTitle || "(없음)") +
+        "\n· 지난 주보: " + hist + "개\n· 로고: " + (old.logoData ? "있음" : "없음") +
+        "\n\n지금 이 기기에서 입력한 관리자 내용은 예전 파일 내용으로 바뀝니다. 계속할까요?";
+      if (!confirm(msg)) return;
+      keys.forEach(function (k) { store[k] = old[k]; try { saveToStorage(k); } catch (e) { } });
+      Promise.resolve(bulletinStorage && bulletinStorage.flush ? bulletinStorage.flush() : null).then(function () {
+        alert("옮겨 왔습니다. 화면을 새로 고칩니다.\n관리자 모드로 내용을 확인한 뒤 '배포 파일 받기'로 받아 서버에 올리거나 '게시하기'를 눌러 주세요.");
+        location.reload();
+      });
+    };
+    reader.onerror = function () { alert("파일을 읽지 못했습니다."); };
+    reader.readAsText(file, "utf-8");
+  };
+  if (typeof cleanDeployment === "function") {
+    var origClean = cleanDeployment;
+    cleanDeployment = function (root) { var r = origClean.apply(this, arguments); try { var i = root && root.querySelector("#input-importOld"); if (i) i.removeAttribute("value"); } catch (e) { } return r; };
+  }
 })();
 </script>
 </body></html>
