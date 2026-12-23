@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-pwa-build="20261221-base-18" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="church-config">/* ===== 교회 설정 (교회마다 바뀌는 값은 여기 한곳에) =====
+<html data-pwa-build="20261223-base-19" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="church-config">/* ===== 교회 설정 (교회마다 바뀌는 값은 여기 한곳에) =====
  * scriptUrl : 구글 Apps Script 웹앱 주소. 관리자 화면 '구글 연동 주소'에 값이 있으면 그 값을 먼저 씁니다.
  * publish   : 게시 기능 설정
  *   enabled           게시본 받기/게시 버튼 사용 (false면 예전처럼 배포 파일만 사용)
@@ -345,6 +345,7 @@ window.CHURCH_CONFIG = {
         .archive-type-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 12px; border-radius: 12px; text-align: center; width: fit-content; }
         .badge-sunday { background: #FFF5F5; color: #C53030; border: 1px solid #FEB2B2; }
         .badge-friday { background: #EBF8FF; color: #2B6CB0; border: 1px solid #BEE3F8; }
+        .badge-special { background: #FFF8E6; color: #8A5A00; border: 1px solid #F0D48A; }
         .badge-other { background: #F7FAFC; color: #4A5568; border: 1px solid #E2E8F0; }
      
         .custom-schedule-input-box { display: flex; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px; margin-top: 8px; flex-direction: column; gap: 8px; }
@@ -1038,11 +1039,23 @@ html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!import
                 <div class="adm-body">
 <div class="card admin-only">
                 <div class="card-header"><i class="fa-solid fa-calendar-day"></i> 주보 날짜 설정</div>
-                <input type="date" id="input-bulletinDate" class="admin-box" onchange="saveData('bulletinDate', this.value)">
+                <input type="date" id="input-bulletinDate" class="admin-box" onchange="changeBulletinDate(this.value)">
+                <label for="input-serviceName" style="display:block;margin:12px 0 6px;font-size:13.5px;font-weight:700;color:var(--text-dark);">예배 이름 <span style="font-weight:500;color:var(--text-muted);">(비워 두면 요일에 맞춰 자동)</span></label>
+                <input type="text" id="input-serviceName" class="admin-box" maxlength="20" list="serviceNameList" autocomplete="off" oninput="saveData('serviceName', this.value)">
+                <datalist id="serviceNameList"><option value="성탄절 예배"></option><option value="송구영신예배"></option><option value="신년감사예배"></option><option value="부활주일예배"></option><option value="추수감사주일예배"></option><option value="특별새벽기도회"></option></datalist>
+                <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-top:6px;">홈 화면 날짜 옆, 지난 주보 목록, 순서지 표지에 이 이름이 나옵니다. 성탄절처럼 특별한 날에만 적으시면 됩니다.</p>
+                <details id="weekdayNameBox" style="margin-top:12px;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;background:#fff;">
+                    <summary style="cursor:pointer;font-size:14px;font-weight:700;color:var(--text-dark);padding:4px 0;">요일별 기본 예배 이름</summary>
+                    <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin:6px 0 10px;">주보 날짜의 요일에 맞춰 자동으로 나오는 이름입니다. 예배가 없는 요일은 비워 두세요.</p>
+                    <div id="weekdayNameRows"></div>
+                </details>
             </div>
 <div class="card admin-only" style="border: 1.5px solid var(--point-red); background: #FFF5F5;">
                 <div class="card-header" style="color: var(--point-red);"><i class="fa-brands fa-youtube"></i> 주일 영상 링크 설정</div>
                 <input type="text" id="input-youtubeLink" class="admin-box" oninput="saveData('youtubeLink', this.value)">
+                <label for="input-worshipBtnName" style="display:block;margin:12px 0 6px;font-size:13.5px;font-weight:700;color:var(--text-dark);">이 주보에서만 쓸 버튼 이름 <span style="font-weight:500;color:var(--text-muted);">(선택)</span></label>
+                <input type="text" id="input-worshipBtnName" class="admin-box" maxlength="14" autocomplete="off" oninput="saveData('worshipBtnName', this.value)">
+                <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin:0 0 10px;">예: 성탄절 예배. 링크처럼 이 날짜 주보에만 저장됩니다. 비워 두면 평소 버튼 이름이 나옵니다.</p>
                 <button onclick="triggerNewBadge('worship')" style="background:var(--point-red); color:white; border:none; padding:7px 12px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">NEW 불 켜기</button> <button onclick="setNewBadge('worship',false)" style="background:#718096;color:white;border:none;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">NEW 불 끄기</button>
             </div>
      
@@ -1065,6 +1078,7 @@ html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!import
 <div class="card admin-only" style="border: 1.5px solid #D6C9A8; background: #FFFCF3;">
                 <div class="card-header" style="color: #7A5C12;"><i class="fa-solid fa-pen"></i> 영상 버튼 이름 바꾸기</div>
                 <p style="font-size:12px;color:#6b7280;margin:0 0 10px;line-height:1.55;">우리 교회 예배 이름으로 바꿀 수 있어요. 비워 두면 기본 이름이 나옵니다. 쓰지 않는 버튼은 <b>홈에 보이기</b>를 꺼 두면 홈 화면에서 사라집니다. (예: 주일 예배 → 주일 1부 예배)</p>
+                <p style="font-size:12.5px;color:var(--point-red);font-weight:700;line-height:1.6;margin:0 0 10px;">여기서 바꾼 이름은 모든 날짜의 주보에 함께 적용됩니다. 특별한 날의 주일 영상 버튼 이름은 위의 주일 영상 링크 칸에 적어 주세요.</p>
                 <div class="btn-name-grid">
                     <label>주일 영상 버튼<span class="shw"><input type="checkbox" id="input-showWorship" onchange="saveData('showWorship', this.checked)"> 홈에 보이기</span><span class="nm2"><input type="text" id="input-navWorship" class="admin-box" maxlength="14" placeholder="주일 예배" oninput="saveData('navWorship', this.value)"><input type="text" id="input-subWorship" class="admin-box" maxlength="18" placeholder="실시간 · 다시보기" oninput="saveData('subWorship', this.value)"></span></label>
                     <label>금요 영상 버튼<span class="shw"><input type="checkbox" id="input-showFriday" onchange="saveData('showFriday', this.checked)"> 홈에 보이기</span><span class="nm2"><input type="text" id="input-navFriday" class="admin-box" maxlength="14" placeholder="금요 기도회" oninput="saveData('navFriday', this.value)"><input type="text" id="input-subFriday" class="admin-box" maxlength="18" placeholder="실시간 · 다시보기" oninput="saveData('subFriday', this.value)"></span></label>
@@ -1252,7 +1266,7 @@ html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!import
 <div class="card admin-only adm-dep" id="adminDeployCard">
                 <div class="card-header" style="color: var(--primary-navy);"><i class="fa-solid fa-screwdriver-wrench"></i> 배포 · 새 주보</div>
                 <p class="adm-dep-p"><b>① 배포 파일 받기</b> → 받은 파일을 서버에 올리면 성도님들 화면이 바뀝니다.<br><b>② 새 주보 만들기</b> → 다음 주 작성을 위해 입력창을 비웁니다. (지난 내용은 보관됩니다)</p>
-                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261221-base-18 · 배포 1795244791029 · 화면 폭 390px</p>
+                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261223-base-19 · 배포 1795244791029 · 화면 폭 390px</p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <button onclick="downloadDeploymentFile()" class="action-btn btn-primary" style="background: var(--primary-navy); display: flex; align-items: center; justify-content: center; gap: 8px;">
                         <i class="fa-solid fa-cloud-arrow-down"></i> 배포 파일 받기 (index.html)
@@ -2066,7 +2080,7 @@ let currentViewerList = [];
 let currentViewerIdx = 0;
 let currentNavPage = 0;
 let isHistoryView = false;
-const store = /*STORE_START*/{"homeBtnOrder":[],"homeSectionOrder":[],"homeToggleOrder":[],"receiptEnabled":false,"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797586260549,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","handoutSize":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797586260549,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[]}/*STORE_END*/;
+const store = /*STORE_START*/{"homeBtnOrder":[],"homeSectionOrder":[],"homeToggleOrder":[],"receiptEnabled":false,"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797586260549,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","handoutSize":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","worshipBtnName":"","serviceName":"","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797586260549,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[],"weekdayNames":["주일예배","","","","","금요기도회",""]}/*STORE_END*/;
 (function inflateImagePool(s) {
   var _a2;
   const pool = Array.isArray(s.imagePool) ? s.imagePool : null;
@@ -2165,7 +2179,8 @@ function compactStoreForDeployment(src) {
   const out = { ...src, confessions: [], cellShares: [], cellRequests: [] };
   out.musicSheets = (src.musicSheets || []).map(ref);
   const order = (src.bulletinHistory || []).map((h, i) => [i, parseDateSafe(h.date)]).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
-  const keep = new Set(order.slice(0, SHEET_KEEP_COUNT));
+  const shownAt = order.findIndex((i) => src.bulletinHistory[i].date === pickTodayDate(src.bulletinHistory));
+  const keep = new Set(order.slice(0, Math.max(SHEET_KEEP_COUNT, shownAt + 1)));
   out.bulletinHistory = (src.bulletinHistory || []).map((h, i) => {
     if (!keep.has(i) && (h.musicSheets || []).length) return { ...h, musicSheets: [], sheetsExpired: true };
     return { ...h, musicSheets: (h.musicSheets || []).map(ref) };
@@ -2210,11 +2225,25 @@ const parseDateSafe = (dStr) => {
   }
   return new Date(clean);
 };
+// 오늘까지의 주보 가운데 가장 최근 것. 미리 만든 주보는 그 날짜가 되어야 나옴 (지난 주보가 하나도 없으면 가장 가까운 예정 주보)
+function pickTodayDate(list) {
+  if (!list || !list.length) return "";
+  const num = (d) => isNaN(d) ? 0 : d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const key = (h) => num(parseDateSafe(h.date)), today = num(/* @__PURE__ */ new Date());
+  const sorted = [...list].sort((x, y) => key(y) - key(x));
+  return (sorted.find((h) => key(h) <= today) || sorted[sorted.length - 1]).date;
+}
+function sameAsHistory(h) {
+  return WEEK_TEXT_KEYS.every((k) => String(store[k] || "") === String(h[k] || "")) && JSON.stringify(store.musicSheets || []) === JSON.stringify(h.musicSheets || []);
+}
+const WEEK_TEXT_KEYS = ["worshipBtnName", "serviceName", "worshipOrder", "serviceInfo", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "churchNews", "fridayLink", "fridayNotice", "youtubeLink"];
 function loadStorage() {
   const currentFileTimestamp = store.deploymentTimestamp || 0;
   const localSavedTimestamp = bulletinStorage.getItem("dasibon_deploymentTimestamp");
   if (localSavedTimestamp !== String(currentFileTimestamp)) {
-    const expiredAdminKeys = [
+    const expiredAdminKeys = ["worshipBtnName", 
+      "serviceName",
+      "weekdayNames",
       "worshipOrder",
       "serviceInfo",
       "churchNews",
@@ -2279,21 +2308,13 @@ function loadStorage() {
     bulletinStorage.setItem("dasibon_deploymentTimestamp", String(currentFileTimestamp));
   }
   const embeddedHistory = Array.isArray(store.bulletinHistory) ? [...store.bulletinHistory] : [];
-  const pickTodayDate = (list) => {
-    if (!list.length) return "";
-    const nw = new Date(), tk = nw.getFullYear() * 10000 + (nw.getMonth() + 1) * 100 + nw.getDate();
-    const key = (h) => { const d = parseDateSafe(h.date); return isNaN(d) ? 0 : d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-    const sorted = [...list].sort((x, y) => key(y) - key(x));
-    let pick = sorted[0];
-    sorted.forEach((h) => { if (key(h) >= tk) pick = h; });
-    return pick.date;
-  };
   const embeddedLatestDate = embeddedHistory.length > 0 ? pickTodayDate(embeddedHistory) : "";
   const embeddedCellRequests = Array.isArray(store.cellRequests) ? [...store.cellRequests] : [];
   const embeddedCellShares = Array.isArray(store.cellShares) ? [...store.cellShares] : [];
   for (let key in store) {
     const saved = bulletinStorage.getItem("dasibon_" + key);
-    if (saved) {
+    if (saved === "" && WEEK_TEXT_KEYS.includes(key)) store[key] = "";
+    else if (saved) {
       try {
         store[key] = JSON.parse(saved);
       } catch (e) {
@@ -2306,7 +2327,8 @@ function loadStorage() {
   embeddedHistory.forEach((embeddedItem) => {
     const localIdx = store.bulletinHistory.findIndex((localItem) => localItem.date === embeddedItem.date);
     if (localIdx !== -1) {
-      store.bulletinHistory[localIdx] = embeddedItem;
+      // 새 배포·게시본을 받으면 기기 보관함은 비워지므로, 남아 있는 것은 이 기기에서 고친 내용임
+      store.bulletinHistory[localIdx] = { serviceName: embeddedItem.serviceName, worshipBtnName: embeddedItem.worshipBtnName, ...store.bulletinHistory[localIdx] };
     } else {
       store.bulletinHistory.push(embeddedItem);
     }
@@ -2323,15 +2345,21 @@ function loadStorage() {
   const isNewDeploymentDistributed = embeddedLatestDate && localActiveDate !== "" && (lastTargetDate === null ? localActiveDate !== embeddedLatestDate : lastTargetDate !== embeddedLatestDate);
   if (embeddedLatestDate) try { bulletinStorage.setItem("dasibon_lastTargetDate", embeddedLatestDate); } catch (e) {
   }
+  const mergedTarget = pickTodayDate(store.bulletinHistory);
+  window.__todayBulletinDate = mergedTarget;
+  const savedActive = localActiveDate && localActiveDate !== mergedTarget ? store.bulletinHistory.find((h) => h.date === localActiveDate) : null;
+  const isSavedElsewhere = !!(mergedTarget && savedActive && sameAsHistory(savedActive));
   if (store.bulletinHistory.length > 0) {
-    const latest = store.bulletinHistory.find((h) => h.date === embeddedLatestDate) || store.bulletinHistory.find((h) => h.date === pickTodayDate(store.bulletinHistory)) || store.bulletinHistory[0];
-    if (localActiveDate === null || localActiveDate === "" || isNewDeploymentDistributed) {
+    const latest = store.bulletinHistory.find((h) => h.date === (isSavedElsewhere ? mergedTarget : embeddedLatestDate)) || store.bulletinHistory.find((h) => h.date === pickTodayDate(store.bulletinHistory)) || store.bulletinHistory[0];
+    if (localActiveDate === null || localActiveDate === "" || isNewDeploymentDistributed || isSavedElsewhere) {
       store.worshipOrder = latest.worshipOrder || "";
       store.serviceInfo = latest.serviceInfo || "";
       store.bulletinDate = latest.date || "";
       store.biblePassage = latest.biblePassage || "";
       store.bibleHeading = latest.bibleHeading;
       migrateBible();
+      store.serviceName = latest.serviceName || "";
+      store.worshipBtnName = latest.worshipBtnName || "";
       store.sermonTitle = latest.sermonTitle || "";
       store.preacher = latest.preacher || "";
       store.summary = latest.summary || "";
@@ -2341,7 +2369,7 @@ function loadStorage() {
       store.fridayNotice = latest.fridayNotice || "";
       store.youtubeLink = latest.youtubeLink || "";
       store.musicSheets = latest.musicSheets ? [...latest.musicSheets] : [];
-      const keysToSync = ["worshipOrder", "serviceInfo", "bulletinDate", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "churchNews", "fridayLink", "fridayNotice", "youtubeLink", "musicSheets"];
+      const keysToSync = ["worshipBtnName", "serviceName", "worshipOrder", "serviceInfo", "bulletinDate", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "churchNews", "fridayLink", "fridayNotice", "youtubeLink", "musicSheets"];
       keysToSync.forEach((k) => {
         try {
           if (typeof store[k] === "object") bulletinStorage.setItem("dasibon_" + k, JSON.stringify(store[k]));
@@ -2369,6 +2397,11 @@ function deleteCellItem(type, id) {
   }
 }
 function saveToStorage(key) {
+  if (isHistoryView && isAdminMode && !saveToStorage.busy && (key === "musicSheets" || key === "bulletinDate" || WEEK_TEXT_KEYS.includes(key))) {
+    saveToStorage.busy = true;
+    ["bulletinDate", "musicSheets", ...WEEK_TEXT_KEYS].forEach((k) => { if (k !== key) saveToStorage(k); });
+    saveToStorage.busy = false;
+  }
   try {
     if (typeof store[key] === "object") {
       bulletinStorage.setItem("dasibon_" + key, JSON.stringify(store[key]));
@@ -2556,6 +2589,9 @@ function initValues() {
   document.getElementById("input-fridayNotice").value = store.fridayNotice;
   fillBtnInputs();
   document.getElementById("input-bulletinDate").value = store.bulletinDate;
+  document.getElementById("input-serviceName").value = store.serviceName || "";
+  document.getElementById("input-worshipBtnName").value = store.worshipBtnName || "";
+  fillWeekdayNames();
   { const _ha = document.getElementById("input-handoutAccent"); if (_ha) _ha.value = store.handoutAccent || ""; if (window.fillHandoutBreak) window.fillHandoutBreak(); const _ho = document.getElementById("input-handoutOrder"); if (_ho) _ho.value = store.handoutOrder || "note,news,score"; const _hs = document.getElementById("input-handoutSize"); if (_hs) _hs.value = store.handoutSize || ""; }
   migrateBible();
   document.getElementById("input-bibleHeading").value = store.bibleHeading;
@@ -2616,7 +2652,19 @@ function updateViews() {
   if (window.fillHandoutBreak) window.fillHandoutBreak();
   const nagBanner = document.getElementById("historyViewNagBanner");
   if (nagBanner) {
-    nagBanner.style.display = isHistoryView ? "block" : "none";
+    const tdate = window.__todayBulletinDate, bd = parseDateSafe(store.bulletinDate);
+    const isDraftAhead = !isHistoryView && isAdminMode && !!tdate && bd > /* @__PURE__ */ new Date() && parseDateSafe(tdate) < bd;
+    nagBanner.style.display = isHistoryView || isDraftAhead ? "block" : "none";
+    const nb0 = document.getElementById("historyNagBtn");
+    if (nb0) nb0.setAttribute("onclick", isDraftAhead ? "leaveDraft()" : "exitHistoryMode()");
+    if (isDraftAhead) {
+      const td = parseDateSafe(tdate);
+      document.getElementById("historyNagText").textContent = "📅 예정 주보(" + (bd.getMonth() + 1) + "/" + bd.getDate() + ")를 작성 중입니다. 성도님 화면에는 " + (td.getMonth() + 1) + "/" + td.getDate() + " 주보가 나옵니다.";
+      if (nb0) nb0.textContent = "보관하고 오늘 주보 보기";
+      nagBanner.style.background = "rgb(239, 246, 255)";
+      nagBanner.style.borderColor = "rgb(147, 197, 253)";
+      nagBanner.style.color = "rgb(30, 64, 175)";
+    }
     if (isHistoryView) {
       const nd = parseDateSafe(store.bulletinDate), nt = /* @__PURE__ */ new Date();
       const isFuture = !isNaN(nd) && (nd.getFullYear() * 10000 + nd.getMonth() * 100 + nd.getDate()) > (nt.getFullYear() * 10000 + nt.getMonth() * 100 + nt.getDate());
@@ -2717,6 +2765,75 @@ function switchTab(tabId) {
     moveNavPage(1);
   }
 }
+function autoServiceName(dateStr, other) {
+  const d = parseDateSafe(dateStr);
+  return isNaN(d) ? other : weekdayNames()[d.getDay()] || other;
+}
+const WEEKDAY_NAME_DEFAULTS = ["주일예배", "", "", "", "", "금요기도회", ""];
+function weekdayNames() {
+  const w = Array.isArray(store.weekdayNames) ? store.weekdayNames : WEEKDAY_NAME_DEFAULTS;
+  return WEEKDAY_NAME_DEFAULTS.map((_, i) => String(w[i] == null ? "" : w[i]).trim());
+}
+function saveWeekdayName(i, v) {
+  const w = weekdayNames();
+  w[i] = v;
+  store.weekdayNames = w;
+  saveToStorage("weekdayNames");
+  updateViews();
+  renderBulletinHistoryList();
+}
+function fillWeekdayNames() {
+  const box = document.getElementById("weekdayNameRows");
+  if (!box) return;
+  const w = weekdayNames(), hint = ["예: 주일예배", "", "", "예: 수요예배", "", "예: 금요기도회", ""];
+  box.replaceChildren(...["주일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"].map((t, i) => {
+    const row = document.createElement("label"), n = document.createElement("span"), inp = document.createElement("input");
+    row.style.cssText = "display:flex;align-items:center;gap:10px;margin-bottom:8px;";
+    n.style.cssText = "flex:0 0 52px;font-size:14px;font-weight:700;color:var(--text-dark);";
+    n.textContent = t;
+    inp.type = "text"; inp.className = "admin-box"; inp.id = "input-weekday" + i; inp.maxLength = 20; inp.autocomplete = "off";
+    inp.style.cssText = "flex:1;min-width:0;margin:0;"; inp.placeholder = hint[i]; inp.value = w[i];
+    inp.oninput = () => saveWeekdayName(i, inp.value);
+    row.append(n, inp);
+    return row;
+  }));
+}
+function serviceNameOf(item, other) {
+  return String(item && item.serviceName || "").trim() || autoServiceName(item && item.date, other);
+}
+function changeBulletinDate(v) {
+  // 불러온 주보의 이름이 다른 날짜로 따라가지 않게 함 (직접 새로 적은 이름은 유지)
+  const at = (d) => (store.bulletinHistory || []).find((h) => h.date === d);
+  const prev = at(store.bulletinDate), next = at(v);
+  if (next && next.serviceName) store.serviceName = next.serviceName;
+  else if (prev && (prev.serviceName || "") === (store.serviceName || "")) store.serviceName = "";
+  if (next && next.worshipBtnName) store.worshipBtnName = next.worshipBtnName;
+  else if (prev && (prev.worshipBtnName || "") === (store.worshipBtnName || "")) store.worshipBtnName = "";
+  saveToStorage("worshipBtnName");
+  document.getElementById("input-worshipBtnName").value = store.worshipBtnName || "";
+  saveToStorage("serviceName");
+  document.getElementById("input-serviceName").value = store.serviceName || "";
+  saveData("bulletinDate", v);
+}
+function renamePastBulletin(id, event) {
+  event.stopPropagation();
+  const item = store.bulletinHistory.find((h) => h.id === id);
+  if (!item) return;
+  const v = prompt("[" + item.date + "] 주보의 예배 이름을 적어 주세요.\n비워 두면 요일에 맞춰 자동으로 나옵니다.", serviceNameOf(item, "일반 주보"));
+  if (v === null) return;
+  const name = v.trim().slice(0, 20);
+  item.serviceName = name === autoServiceName(item.date, "일반 주보") ? "" : name;
+  saveToStorage("bulletinHistory");
+  if (item.date === store.bulletinDate) {
+    store.serviceName = item.serviceName;
+    if (!isHistoryView) saveToStorage("serviceName");
+    document.getElementById("input-serviceName").value = store.serviceName;
+    updateViews();
+  }
+  if (item.date === bulletinStorage.getItem("dasibon_bulletinDate")) bulletinStorage.setItem("dasibon_serviceName", item.serviceName);
+  renderBulletinHistoryList();
+  alert("예배 이름을 [" + serviceNameOf(item, "일반 주보") + "](으)로 바꿨습니다.\n게시하거나 배포하면 성도님들 화면에도 반영됩니다.");
+}
 function renderBulletinHistoryList() {
   const area = document.getElementById("bulletinHistoryListArea");
   if (!area) return;
@@ -2725,25 +2842,11 @@ function renderBulletinHistoryList() {
     return;
   }
   area.innerHTML = store.bulletinHistory.map((item) => {
-    let dayOfWeek = -1;
-    let badgeClass = "badge-other";
-    let typeText = "\uC77C\uBC18 \uC8FC\uBCF4";
-    if (item.date) {
-      const dateParts = item.date.split("-");
-      if (dateParts.length === 3) {
-        const d = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
-        dayOfWeek = d.getDay();
-      }
-    }
-    if (dayOfWeek === 0) {
-      badgeClass = "badge-sunday";
-      typeText = "\uC8FC\uC77C\uC608\uBC30";
-    } else if (dayOfWeek === 5) {
-      badgeClass = "badge-friday";
-      typeText = "\uAE08\uC694\uAE30\uB3C4\uD68C";
-    }
+    const typeText = escapeHtml(serviceNameOf(item, "일반 주보"));
+    const dowOf = parseDateSafe(item.date).getDay();
+    const badgeClass = String(item.serviceName || "").trim() ? "badge-special" : dowOf === 0 ? "badge-sunday" : dowOf === 5 ? "badge-friday" : "badge-other";
     const displayTitle = item.sermonTitle ? item.sermonTitle.replace(/</g, "&lt;").replace(/>/g, "&gt;") : "";
-    return '\n                <div class="archive-item-card" id="hist-card-'.concat(item.id, '" onclick="selectPastBulletin(').concat(item.id, ')">\n                    <div class="archive-info-left" style="flex: 1;">\n                        <div style="display: flex; align-items: center; gap: 10px;">\n                            <span class="archive-date-title">').concat(item.date, '</span>\n                            <span class="archive-type-badge ').concat(badgeClass, '">').concat(typeText, "</span>\n                        </div>\n                        ").concat(displayTitle ? '<div style="font-size: 16px; color: #4A5568; font-weight: 500; margin-top: 6px; line-height: 1.4; white-space: normal;">'.concat(displayTitle, "</div>") : "", '\n                    </div>\n                    <div style="display:flex; align-items:center; gap:12px; flex-shrink: 0; margin-left: 10px;">\n                        <button onclick="deletePastBulletin(').concat(item.id, ', event)" class="delete-btn" style="display:').concat(isAdminMode ? "inline-flex" : "none", '; position:static; width:28px; height:28px; font-size:12px;">&times;</button>\n                        <i class="fa-solid fa-chevron-right" style="font-size:16px; color:#A0AEC0;"></i>\n                    </div>\n                </div>\n            ');
+    return '\n                <div class="archive-item-card" id="hist-card-'.concat(item.id, '" onclick="selectPastBulletin(').concat(item.id, ')">\n                    <div class="archive-info-left" style="flex: 1;">\n                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;">\n                            <span class="archive-date-title">').concat(item.date, '</span>\n                            <span class="archive-type-badge ').concat(badgeClass, '">').concat(typeText, "</span>").concat(isAdminMode ? '<button type="button" onclick="renamePastBulletin(' + item.id + ', event)" style="border:1px solid #CBD5E0;background:#fff;color:#2D3748;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;"><i class="fa-solid fa-pen"></i> 이름 수정</button>' : "", "\n                        </div>\n                        ").concat(displayTitle ? '<div style="font-size: 16px; color: #4A5568; font-weight: 500; margin-top: 6px; line-height: 1.4; white-space: normal;">'.concat(displayTitle, "</div>") : "", '\n                    </div>\n                    <div style="display:flex; align-items:center; gap:12px; flex-shrink: 0; margin-left: 10px;">\n                        <button onclick="deletePastBulletin(').concat(item.id, ', event)" class="delete-btn" style="display:').concat(isAdminMode ? "inline-flex" : "none", '; position:static; width:28px; height:28px; font-size:12px;">&times;</button>\n                        <i class="fa-solid fa-chevron-right" style="font-size:16px; color:#A0AEC0;"></i>\n                    </div>\n                </div>\n            ');
   }).join("");
 }
 function selectPastBulletin(id) {
@@ -2754,6 +2857,10 @@ function selectPastBulletin(id) {
   store.bulletinDate = found.date || "";
   store.biblePassage = found.biblePassage || "";
   store.bibleHeading = found.bibleHeading;
+  store.serviceName = found.serviceName || "";
+  store.worshipBtnName = found.worshipBtnName || "";
+  document.getElementById("input-worshipBtnName").value = store.worshipBtnName;
+  document.getElementById("input-serviceName").value = store.serviceName;
   store.sermonTitle = found.sermonTitle || "";
   store.preacher = found.preacher || "";
   store.summary = found.summary || "";
@@ -2787,6 +2894,29 @@ function selectPastBulletin(id) {
   switchTab("home");
   alert("[".concat(found.date, "] \uC544\uCE74\uC774\uBE0C \uC8FC\uBCF4 \uB370\uC774\uD130\uAC00 \uC5F0\uB3D9\uB418\uC5C8\uC2B5\uB2C8\uB2E4."));
 }
+function leaveDraft() {
+  const date = store.bulletinDate, old = store.bulletinHistory.find((h) => h.date === date);
+  const item = { ...old || {}, id: old ? old.id : Date.now(), date, dosirakLink: store.dosirakLink || "", shortsLink: store.shortsLink || "", musicSheets: [...store.musicSheets || []] };
+  WEEK_TEXT_KEYS.forEach((k) => { item[k] = store[k] || ""; });
+  store.bulletinHistory = store.bulletinHistory.filter((h) => h.date !== date).concat(item);
+  saveToStorage("bulletinHistory");
+  loadStorage();
+  initValues();
+  renderBulletinHistoryList();
+  alert("[" + date + "] 주보를 지난 주보 목록에 보관하고 오늘 주보로 돌아왔습니다.");
+}
+// 앱을 켜 둔 채 날짜가 바뀌어 새 주보 차례가 되면 다시 엶
+function checkBulletinDay() {
+  if (document.hidden || isAdminMode || isHistoryView || !window.__todayBulletinDate) return;
+  const next = pickTodayDate(store.bulletinHistory);
+  if (!next || next === window.__todayBulletinDate) return;
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  if ([...document.querySelectorAll("textarea")].some((t) => t.value.trim() && !t.classList.contains("admin-area") && !t.closest(".admin-only"))) return;
+  location.reload();
+}
+document.addEventListener("visibilitychange", checkBulletinDay);
+setInterval(checkBulletinDay, 6e4);
 function exitHistoryMode() {
   window.currentSheetsExpired = false;
   isHistoryView = false;
@@ -2864,7 +2994,7 @@ function handoutData() {
   return {
     logo: S.logoData || "", churchName: String(S.churchName || "").trim(),
     dateText: ok ? pd.getFullYear() + "년 " + (pd.getMonth() + 1) + "월 " + pd.getDate() + "일" : "",
-    kind: dow === 0 ? "주일 예배 순서지" : dow === 5 ? "금요 기도회 순서지" : "주보 순서지",
+    kind: String(S.serviceName || "").trim() ? String(S.serviceName).trim() + " 순서지" : ok && weekdayNames()[dow] && weekdayNames()[dow] !== WEEKDAY_NAME_DEFAULTS[dow] ? weekdayNames()[dow] + " 순서지" : ok && !weekdayNames()[dow] ? "주보 순서지" : dow === 0 ? "주일 예배 순서지" : dow === 5 ? "금요 기도회 순서지" : "주보 순서지",
     title: S.sermonTitle || "", heading: bible.heading || "", preacher: S.preacher || "",
     verses: verses, steps: steps, orderRaw: S.worshipOrder || "", service: service,
     noteHtml: noteHtml, questionsHtml: questionsHtml, newsHtml: newsHtml,
@@ -2898,6 +3028,7 @@ function downloadDeploymentFile() {
     serviceInfo: store.serviceInfo,
     biblePassage: store.biblePassage,
     bibleHeading: store.bibleHeading,
+    serviceName: store.serviceName || "", worshipBtnName: store.worshipBtnName || "",
     sermonTitle: store.sermonTitle,
     preacher: store.preacher,
     summary: store.summary,
@@ -2942,6 +3073,8 @@ function createNewBulletin() {
   if (!confirm("\uACFC\uAC70 \uC544\uCE74\uC774\uBE0C \uBCF4\uAD00 \uAE30\uB85D\uC740 \uADF8\uB300\uB85C \uC720\uC9C0\uB429\uB2C8\uB2E4.\n\uB2E4\uB9CC \uD604\uC7AC \uC791\uC131 \uC911\uC778 \uC774\uBC88 \uC8FC \uC8FC\uBCF4 \uB0B4\uC6A9\uB4E4\uC744 \uCD08\uAE30\uD654\uD558\uACE0 \uC0C8\uB86D\uAC8C \uC791\uC131\uC744 \uC2DC\uC791\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?")) return;
   store.worshipOrder = "";
   store.bulletinDate = "";
+  store.serviceName = "";
+  store.worshipBtnName = "";
   store.biblePassage = "";
   store.bibleHeading = "";
   store.sermonTitle = "";
@@ -2955,7 +3088,8 @@ function createNewBulletin() {
   store.dosirakLink = store.dosirakLink;
   store.shortsLink = store.shortsLink;
   store.musicSheets = [];
-  const keysToReset = [
+  const keysToReset = ["worshipBtnName", 
+    "serviceName",
     "worshipOrder",
     "bulletinDate",
     "biblePassage",
@@ -3015,10 +3149,11 @@ function btnName(k) {
   return v || BTN_DEFAULTS[k];
 }
 function applyBtnNames() {
+  { const wb = document.getElementById("input-worshipBtnName"); if (wb) wb.placeholder = "평소 이름: " + btnName("navWorship"); }
   const map = { youtubeBtnText: "navWorship", dosirakBtnText: "navDosirak", shortsBtnText: "navShorts", worshipSubText: "subWorship", fridaySubText: "subFriday", dosirakSubText: "subDosirak", shortsSubText: "subShorts" };
   for (const id in map) {
     const el = document.getElementById(id);
-    if (el) el.textContent = btnName(map[id]);
+    if (el) el.textContent = id === "youtubeBtnText" && String(store.worshipBtnName || "").trim() || btnName(map[id]);
   }
   const showMap = { youtubeLiveBtn: "showWorship", fridayLiveBtn: "showFriday", dosirakBtn: "showDosirak", shortsBtn: "showShorts" };
   let vis = 0;
@@ -3140,6 +3275,7 @@ function saveCurrentToHistory() {
     serviceInfo: store.serviceInfo,
     biblePassage: store.biblePassage,
     bibleHeading: store.bibleHeading,
+    serviceName: store.serviceName || "", worshipBtnName: store.worshipBtnName || "",
     sermonTitle: store.sermonTitle,
     preacher: store.preacher,
     summary: store.summary,
@@ -4166,8 +4302,8 @@ function renderHomeHero() {
   requestAnimationFrame(fitSeasonLine);
   requestAnimationFrame(() => balanceTitles());
   const d = store.bulletinDate ? parseDateSafe(store.bulletinDate) : /* @__PURE__ */ new Date();
-  const dow = isNaN(d) ? -1 : d.getDay();
-  const kind = dow === 0 ? "\uC8FC\uC77C\uC608\uBC30" : dow === 5 ? "\uAE08\uC694\uAE30\uB3C4\uD68C" : "\uC8FC\uBCF4";
+  const kind = serviceNameOf({ date: store.bulletinDate, serviceName: store.serviceName }, "주보");
+  { const sn = document.getElementById("input-serviceName"); if (sn) sn.placeholder = "자동: " + autoServiceName(store.bulletinDate, "주보"); }
   document.getElementById("heroDate").textContent = isNaN(d) ? "" : "".concat(d.getMonth() + 1, "\uC6D4 ").concat(d.getDate(), "\uC77C ").concat(kind);
   document.getElementById("heroSermonTitle").textContent = store.sermonTitle || "\uC774\uBC88 \uC8FC \uB9D0\uC500";
   document.getElementById("heroBible").textContent = splitBible(store).heading || "";
@@ -4771,7 +4907,7 @@ function adjustTextSize(amount) {
   var TOKEN_PREFIX = "drive:", PUB_KEY = "dasibon_published", AUTH_KEY = "dasibon_pubAuth", IDMAP_KEY = "dasibon_sheetIds";
   var PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" rx="18" fill="#F4F1EA"/><text x="300" y="390" font-family="sans-serif" font-size="30" fill="#8A8FB0" text-anchor="middle">\uC545\uBCF4\uB97C \uBD88\uB7EC\uC624\uB294 \uC911\u2026</text><text x="300" y="440" font-family="sans-serif" font-size="22" fill="#A9AEC8" text-anchor="middle">\uC778\uD130\uB137\uC5D0 \uC5F0\uACB0\uB418\uBA74 \uBCF4\uC785\uB2C8\uB2E4</text></svg>');
   // 게시로 바뀌는 항목 (교회 로고·구글 연동 주소처럼 설정에 가까운 값은 배포 파일로만 바꿉니다)
-  var PUBLISH_KEYS = ["worshipOrder", "serviceInfo", "churchNews", "bulletinDate", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "musicSheets", "bulletinHistory",
+  var PUBLISH_KEYS = ["worshipBtnName", "serviceName", "weekdayNames", "worshipOrder", "serviceInfo", "churchNews", "bulletinDate", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "musicSheets", "bulletinHistory",
     "youtubeLink", "dosirakLink", "shortsLink", "fridayLink", "fridayNotice", "badgeEnabled", "mokjangs", "specialRecord", "uiSkin", "seasonMode", "seasonTagline", "seasonTaglineMode",
     "handoutAccent", "handoutBreak", "handoutOrder", "handoutSize", "readingEnabled", "readingStart", "receiptEnabled", "showWorship", "showFriday", "showDosirak", "showShorts",
     "extra1Name", "extra1Sub", "extra1Link", "extra1Show", "extra2Name", "extra2Sub", "extra2Link", "extra2Show", "extra3Name", "extra3Sub", "extra3Link", "extra3Show",
@@ -4900,6 +5036,20 @@ function adjustTextSize(amount) {
     var p = PCFG.enabled === false ? null : readPublished();
     var embedded = Number(store.deploymentTimestamp) || 0;
     if (p && Number(p.version) > embedded) {
+      // 이름 기능이 없던 때의 게시본이면 배포 파일에 적힌 이름을 이어받음
+      var names = {};
+      (store.bulletinHistory || []).forEach(function (h) { if (h.serviceName) names[h.date] = h.serviceName; });
+      (p.content.bulletinHistory || []).forEach(function (h) { if (h.serviceName === undefined && names[h.date]) h.serviceName = names[h.date]; });
+      if (p.content.worshipBtnName === undefined) {
+        var btns = {};
+        (store.bulletinHistory || []).forEach(function (h) { if (h.worshipBtnName) btns[h.date] = h.worshipBtnName; });
+        (p.content.bulletinHistory || []).forEach(function (h) { if (h.worshipBtnName === undefined && btns[h.date]) h.worshipBtnName = btns[h.date]; });
+        p.content.worshipBtnName = btns[p.content.bulletinDate] || "";
+      }
+      if (p.content.serviceName === undefined) {
+        var cur = (p.content.bulletinHistory || []).filter(function (h) { return h.date === p.content.bulletinDate; })[0];
+        p.content.serviceName = cur && cur.serviceName || "";
+      }
       PUBLISH_KEYS.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(p.content, k)) store[k] = p.content[k]; });
       store.deploymentTimestamp = Number(p.version);
       activePublished = Number(p.version);
@@ -5077,6 +5227,7 @@ function adjustTextSize(amount) {
     store.bulletinHistory.unshift({
       id: old ? old.id : Date.now(), date: dateStr,
       worshipOrder: store.worshipOrder, serviceInfo: store.serviceInfo, biblePassage: store.biblePassage, bibleHeading: store.bibleHeading,
+      serviceName: store.serviceName || "", worshipBtnName: store.worshipBtnName || "",
       sermonTitle: store.sermonTitle, preacher: store.preacher, summary: store.summary, questions: store.questions, churchNews: store.churchNews,
       fridayLink: store.fridayLink || "", fridayNotice: store.fridayNotice || "", youtubeLink: store.youtubeLink || "",
       dosirakLink: store.dosirakLink || "", shortsLink: store.shortsLink || "", musicSheets: (store.musicSheets || []).slice()
