@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-pwa-build="20261223-base-19" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="church-config">/* ===== 교회 설정 (교회마다 바뀌는 값은 여기 한곳에) =====
+<html data-pwa-build="20261224-base-20" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="church-config">/* ===== 교회 설정 (교회마다 바뀌는 값은 여기 한곳에) =====
  * scriptUrl : 구글 Apps Script 웹앱 주소. 관리자 화면 '구글 연동 주소'에 값이 있으면 그 값을 먼저 씁니다.
  * publish   : 게시 기능 설정
  *   enabled           게시본 받기/게시 버튼 사용 (false면 예전처럼 배포 파일만 사용)
@@ -905,6 +905,12 @@ html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!import
         </div>
      
         <div id="panel-home" class="tab-panel active">
+            <div id="importStart" style="display:none;border:2px solid #D9A441;background:#FFFDF6;border-radius:18px;padding:18px 16px;margin-bottom:16px;">
+                <div style="font-size:17px;font-weight:800;color:var(--primary-navy);line-height:1.4;"><i class="fa-solid fa-file-import" style="color:#D9A441;margin-right:6px;"></i>쓰던 주보가 있으신가요?</div>
+                <p id="importStartText" style="font-size:13.5px;line-height:1.65;color:var(--text-dark);margin:8px 0 12px;word-break:keep-all;"></p>
+                <button type="button" id="importStartBtn" onclick="startImport()" style="width:100%;border:0;border-radius:14px;background:#1E1F4B;color:#fff;font-size:15.5px;font-weight:800;padding:15px 10px;cursor:pointer;"></button>
+                <button type="button" onclick="hideImportStart()" style="width:100%;border:0;background:none;color:var(--text-muted);font-size:13px;font-weight:600;padding:12px 10px 2px;cursor:pointer;text-decoration:underline;">처음 쓰는 교회입니다 (이 안내 닫기)</button>
+            </div>
             <div class="quick-link-banner-area" style="gap:0;margin-bottom:0;">
                 <section class="season-hero" id="seasonHero" data-season="ordinary" data-tagline="hide">
                     <svg class="season-motif" id="seasonMotif" viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M60 112C60 70 70 38 104 14C110 60 92 96 60 112zM60 112C60 84 52 62 30 44"></path></svg>
@@ -986,7 +992,7 @@ html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!import
             <div class="admin-only adm-tip">
                 <div class="adm-tip-h"><i class="fa-solid fa-circle-info"></i> 관리자 시작 안내</div>
                 <ol>
-                    <li><span>예전 버전에서 바꿨다면 먼저 <b>처음 설정</b>의 <b>예전 주보 파일 불러오기</b>로 내용을 옮깁니다.</span></li>
+                    <li><span>예전 버전에서 바꿨다면 먼저 홈 맨 위의 <b>예전 주보 불러오기</b>로 내용을 옮깁니다.</span></li>
                     <li><span>처음 한 번, <b>처음 설정</b>에서 교회 이름과 관리자 비밀번호를 바꿉니다.</span></li>
                     <li><span>각 탭(말씀·소식·악보 등)에서 이번 주 내용을 입력합니다.</span></li>
                     <li><span>아래 <b>이번 주 설정</b>에서 날짜와 영상 링크를 확인합니다.</span></li>
@@ -998,7 +1004,7 @@ html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!import
                 <div class="adm-body">
 <div class="card admin-only" id="adminImportCard" style="border: 2px dashed #D9A441; background:#FFFDF6;">
                 <div class="card-header" style="color:var(--primary-navy);"><i class="fa-solid fa-file-import"></i> 예전 주보 파일 불러오기</div>
-                <p style="font-size:12.5px; line-height:1.7; color:var(--text-muted); margin:0 0 10px;">예전 버전(v1.0~v1.5)에서 바꿨다면, 쓰던 <b>index.html</b>을 골라 주세요. 교회 이름·비밀번호·로고·이번 주 내용·지난 주보·악보·설정을 그대로 옮겨 옵니다. 옮긴 뒤 <b>배포 파일 받기</b>로 받아 서버에 올리거나 <b>게시하기</b>를 누르면 성도님들께 보입니다.</p>
+                <p style="font-size:12.5px; line-height:1.7; color:var(--text-muted); margin:0 0 10px;">예전 버전에서 바꿨다면, 쓰던 <b>index.html</b>을 골라 주세요. 교회 이름·비밀번호·로고·이번 주 내용·지난 주보·악보·설정을 그대로 옮겨 옵니다. 옮긴 뒤 <b>배포 파일 받기</b>로 받아 서버에 올리거나 <b>게시하기</b>를 누르면 성도님들께 보입니다.</p>
                 <details style="font-size:12px; line-height:1.7; color:var(--text-dark); background:#fff; border:1px solid #EEE3C8; border-radius:10px; padding:8px 10px; margin:0 0 10px;">
                     <summary style="cursor:pointer; font-weight:700; color:var(--primary-navy);">예전 index.html은 어디서 찾나요?</summary>
                     <ol style="margin:6px 0 2px; padding-left:18px;">
@@ -1044,6 +1050,16 @@ html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!import
                 <input type="text" id="input-serviceName" class="admin-box" maxlength="20" list="serviceNameList" autocomplete="off" oninput="saveData('serviceName', this.value)">
                 <datalist id="serviceNameList"><option value="성탄절 예배"></option><option value="송구영신예배"></option><option value="신년감사예배"></option><option value="부활주일예배"></option><option value="추수감사주일예배"></option><option value="특별새벽기도회"></option></datalist>
                 <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-top:6px;">홈 화면 날짜 옆, 지난 주보 목록, 순서지 표지에 이 이름이 나옵니다. 성탄절처럼 특별한 날에만 적으시면 됩니다.</p>
+                <div style="margin-top:14px;border:1.5px solid #D9A441;border-radius:12px;padding:12px 14px;background:#FFFDF6;">
+                    <label for="input-openLead" style="display:block;margin:0 0 6px;font-size:14px;font-weight:700;color:var(--text-dark);">새 주보가 홈에 뜨는 때 <span style="font-weight:500;color:var(--text-muted);">(모든 주보)</span></label>
+                    <select id="input-openLead" class="admin-box" onchange="saveData('openLead', this.value)">
+                        <option value="now">올리면 바로</option><option value="3">예배 3일 전부터</option><option value="2">예배 2일 전부터</option><option value="1">예배 하루 전부터</option><option value="0">예배 당일부터</option>
+                    </select>
+                    <label for="input-openDate" style="display:block;margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--text-dark);">이 주보만 게시 날짜 지정 <span style="font-weight:500;color:var(--text-muted);">(선택)</span></label>
+                    <div style="display:flex;gap:8px;align-items:center;"><input type="date" id="input-openDate" class="admin-box" style="flex:1;min-width:0;margin:0;" onchange="saveData('openDate', this.value)"><button type="button" onclick="document.getElementById('input-openDate').value='';saveData('openDate','')" style="flex:none;border:1px solid #CBD5E0;background:#fff;color:#2D3748;border-radius:10px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;">지우기</button></div>
+                    <p id="openDayInfo" style="font-size:13px;font-weight:700;color:var(--primary-navy);line-height:1.6;margin:10px 0 0;"></p>
+                    <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin:4px 0 0;">날짜를 지정하면 위의 설정보다 먼저 적용됩니다. 예배가 있는 날에는 그날 주보가 먼저 나옵니다. 바꾼 뒤 게시하거나 배포해야 성도님 화면에 반영됩니다.</p>
+                </div>
                 <details id="weekdayNameBox" style="margin-top:12px;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;background:#fff;">
                     <summary style="cursor:pointer;font-size:14px;font-weight:700;color:var(--text-dark);padding:4px 0;">요일별 기본 예배 이름</summary>
                     <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin:6px 0 10px;">주보 날짜의 요일에 맞춰 자동으로 나오는 이름입니다. 예배가 없는 요일은 비워 두세요.</p>
@@ -1266,7 +1282,7 @@ html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!import
 <div class="card admin-only adm-dep" id="adminDeployCard">
                 <div class="card-header" style="color: var(--primary-navy);"><i class="fa-solid fa-screwdriver-wrench"></i> 배포 · 새 주보</div>
                 <p class="adm-dep-p"><b>① 배포 파일 받기</b> → 받은 파일을 서버에 올리면 성도님들 화면이 바뀝니다.<br><b>② 새 주보 만들기</b> → 다음 주 작성을 위해 입력창을 비웁니다. (지난 내용은 보관됩니다)</p>
-                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261223-base-19 · 배포 1795244791029 · 화면 폭 390px</p>
+                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261224-base-20 · 배포 1795244791029 · 화면 폭 390px</p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <button onclick="downloadDeploymentFile()" class="action-btn btn-primary" style="background: var(--primary-navy); display: flex; align-items: center; justify-content: center; gap: 8px;">
                         <i class="fa-solid fa-cloud-arrow-down"></i> 배포 파일 받기 (index.html)
@@ -2080,7 +2096,7 @@ let currentViewerList = [];
 let currentViewerIdx = 0;
 let currentNavPage = 0;
 let isHistoryView = false;
-const store = /*STORE_START*/{"homeBtnOrder":[],"homeSectionOrder":[],"homeToggleOrder":[],"receiptEnabled":false,"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797586260549,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","handoutSize":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","worshipBtnName":"","serviceName":"","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797586260549,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[],"weekdayNames":["주일예배","","","","","금요기도회",""]}/*STORE_END*/;
+const store = /*STORE_START*/{"homeBtnOrder":[],"homeSectionOrder":[],"homeToggleOrder":[],"receiptEnabled":false,"readingEnabled":false,"readingStart":"2027-01-01","showWorship":true,"showFriday":true,"showDosirak":true,"showShorts":true,"extra1Name":"","extra1Sub":"","extra1Link":"","extra1Show":false,"extra2Name":"","extra2Sub":"","extra2Link":"","extra2Show":false,"extra3Name":"","extra3Sub":"","extra3Link":"","extra3Show":false,"extra4Name":"","extra4Sub":"","extra4Link":"","extra4Show":false,"navWorship":"주일 예배","navFriday":"금요 기도회","navDosirak":"말씀 도시락","navShorts":"말씀 쇼츠","subWorship":"실시간 · 다시보기","subFriday":"실시간 · 다시보기","subDosirak":"매일 성경 묵상","subShorts":"짧은 말씀 영상","deploymentTimestamp":1797586260549,"worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","globalWebhook":"","youtubeLink":"","dosirakLink":"","shortsLink":"","fridayLink":"","fridayNotice":"","handoutAccent":"","handoutBreak":"","handoutOrder":"note,news,score","handoutSize":"","bulletinDate":"2026-11-23","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","worshipBtnName":"","openLead":"1","openDate":"","serviceName":"","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","confessions":[],"musicSheets":[],"bulletinHistory":[{"id":1797586260549,"date":"2026-11-23","worshipOrder":"\u003c예배 순서 예시>\n\n* 여는 찬양 (인도 : ○○○)\n  1. 찬양 제목 1\n  2. 찬양 제목 2\n\n* 성경 본문\n  : 성경 책 장 절\n\n* 설교\n  : 설교 제목 | 설교자\n\n* 축도","serviceInfo":"주일 예배 : 오전 11시\n금요 기도회 : 오후 8시\n(관리자 모드에서 우리 교회 시간으로 고쳐 주세요)","biblePassage":"1. 여기에 성경 본문을 입력하세요.\n\n2. 절 번호(1. 2. 3.)를 붙여 쓰면 번호가 왼쪽에 놓이고 줄이 바뀌어도 가지런히 정렬됩니다.","bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","sermonTitle":"설교 제목을 입력하세요","preacher":"담임목사","summary":"1. 설교 노트를 입력하세요.\n\n2. 번호를 붙이면 자동으로 정렬됩니다.","questions":"1. 나눔 질문을 입력하세요.\n\n2. 소그룹에서 함께 나눌 질문을 번호를 붙여 적어 주세요.","churchNews":"1. 새가족을 환영합니다\n  : 처음 오신 분들을 마음 다해 환영합니다.\n\n2. 교회 소식 입력 예시\n  : 관리자 모드의 '교회 소식' 칸에 번호(1. 2. 3.)를 붙여 쓰고, 설명 줄은 ':'로 시작해 쓰세요.","fridayLink":"","fridayNotice":"","youtubeLink":"","dosirakLink":"","shortsLink":"","musicSheets":[]}],"mokjangs":["1목장","2목장","3목장"],"cellShares":[],"cellRequests":[],"logoData":"","badgeEnabled":{"worship":true,"dosirak":false,"shorts":false,"friday":false},"bibleHeading":"성경 본문 (예: 요한복음 3장 16절)","specialRecord":{"enabled":false,"id":"sr-sample","title":"2026 감사의 고백","navLabel":"감사고백","icon":"fa-wheat-awn","intro":"* 올 한 해 우리 삶에 허락하신 하나님의 은혜를 달마다 떠올리며 기록해 봅시다.\n* 특별한 일이 아니어도 괜찮습니다. 응답받은 기도, 지켜 주신 일, 고마운 사람, 말씀으로 붙드신 순간을 적어 주세요.\n* 스마트폰의 사진첩을 살펴보시면 기억에 도움이 됩니다.\n* 기록한 감사는 안내해 드린 날까지 제출해 주세요.","items":"1월 | 새해를 시작하며 붙드신 말씀과 은혜, 고마운 사람을 적어 주세요\n2월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n3월 | 새 학기·새 일터·새 계절에 함께하신 하나님, 고마운 사람을 적어 주세요\n4월 | 부활의 소망 가운데 누린 은혜, 고마운 사람을 적어 주세요\n5월 | 가정과 관계 속에서 받은 사랑과 은혜, 고마운 사람을 적어 주세요\n6월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n7월 | 무더위와 분주함 속에서 붙드신 손길, 고마운 사람을 적어 주세요\n8월 | 쉼과 회복의 시간에 주신 은혜, 고마운 사람을 적어 주세요\n9월 | 이 달에 지켜 주신 일과 응답받은 기도, 고마운 사람을 적어 주세요\n10월 | 열매를 거두며 돌아본 하나님의 신실하심, 고마운 사람을 적어 주세요\n11월 | 추수감사를 앞두고 고백하는 감사, 고마운 사람을 적어 주세요\n한 해를 돌아보는 감사 고백 | 올해 가장 감사한 한 가지와 하나님께 드리는 고백","deadline":""},"seasonTaglineMode":"hide","uiSkin":"a","seasonMode":"auto","seasonTagline":"","logoInDom":false,"churchName":"우리교회","homepageLink":"","adminPassword":"admin1234","imagePool":[],"weekdayNames":["주일예배","","","","","금요기도회",""]}/*STORE_END*/;
 (function inflateImagePool(s) {
   var _a2;
   const pool = Array.isArray(s.imagePool) ? s.imagePool : null;
@@ -2225,23 +2241,50 @@ const parseDateSafe = (dStr) => {
   }
   return new Date(clean);
 };
-// 오늘까지의 주보 가운데 가장 최근 것. 미리 만든 주보는 그 날짜가 되어야 나옴 (지난 주보가 하나도 없으면 가장 가까운 예정 주보)
+const dayNum = (d) => isNaN(d) ? 0 : d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+function openLeadValue() {
+  const v = String(store.openLead == null ? "" : store.openLead);
+  return ["now", "0", "1", "2", "3"].includes(v) ? v : "1";
+}
+// 주보가 홈에 뜨기 시작하는 날. 올리면 바로이면 null
+function openDayOf(h) {
+  const d = parseDateSafe(h.date);
+  if (h.openDate) { const o = parseDateSafe(h.openDate); if (!isNaN(o)) return o < d ? o : d; }
+  const lead = openLeadValue();
+  if (lead === "now") return null;
+  if (!isNaN(d)) d.setDate(d.getDate() - Number(lead));
+  return d;
+}
+// 홈에 보일 주보: 오늘 예배 주보 > 게시일이 된 가장 가까운 예정 주보 > 가장 최근 지난 주보
 function pickTodayDate(list) {
   if (!list || !list.length) return "";
-  const num = (d) => isNaN(d) ? 0 : d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  const key = (h) => num(parseDateSafe(h.date)), today = num(/* @__PURE__ */ new Date());
+  const key = (h) => dayNum(parseDateSafe(h.date)), today = dayNum(/* @__PURE__ */ new Date());
   const sorted = [...list].sort((x, y) => key(y) - key(x));
-  return (sorted.find((h) => key(h) <= today) || sorted[sorted.length - 1]).date;
+  const opened = (h) => { const o = openDayOf(h); return !o || dayNum(o) <= today; };
+  return (sorted.find((h) => key(h) === today) || [...sorted].reverse().find((h) => key(h) > today && opened(h)) || sorted.find((h) => key(h) < today) || sorted[sorted.length - 1]).date;
+}
+function renderOpenInfo() {
+  const el = document.getElementById("openDayInfo");
+  if (!el) return;
+  const sel = document.getElementById("input-openLead"), inp = document.getElementById("input-openDate");
+  sel.value = openLeadValue();
+  inp.max = store.bulletinDate || "";
+  if (document.activeElement !== inp) inp.value = store.openDate || "";
+  const d = parseDateSafe(store.bulletinDate);
+  if (!store.bulletinDate || isNaN(d)) { el.textContent = ""; return; }
+  const f = (x) => (x.getMonth() + 1) + "월 " + x.getDate() + "일(" + "일월화수목금토"[x.getDay()] + ")";
+  const o = openDayOf({ date: store.bulletinDate, openDate: store.openDate });
+  el.textContent = f(d) + " 주보는 " + (o ? f(o) + " 0시부터 홈에 나옵니다." : "올리면 바로 홈에 나옵니다.");
 }
 function sameAsHistory(h) {
   return WEEK_TEXT_KEYS.every((k) => String(store[k] || "") === String(h[k] || "")) && JSON.stringify(store.musicSheets || []) === JSON.stringify(h.musicSheets || []);
 }
-const WEEK_TEXT_KEYS = ["worshipBtnName", "serviceName", "worshipOrder", "serviceInfo", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "churchNews", "fridayLink", "fridayNotice", "youtubeLink"];
+const WEEK_TEXT_KEYS = ["openDate", "worshipBtnName", "serviceName", "worshipOrder", "serviceInfo", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "churchNews", "fridayLink", "fridayNotice", "youtubeLink"];
 function loadStorage() {
   const currentFileTimestamp = store.deploymentTimestamp || 0;
   const localSavedTimestamp = bulletinStorage.getItem("dasibon_deploymentTimestamp");
   if (localSavedTimestamp !== String(currentFileTimestamp)) {
-    const expiredAdminKeys = ["worshipBtnName", 
+    const expiredAdminKeys = ["openLead", "openDate", "worshipBtnName", 
       "serviceName",
       "weekdayNames",
       "worshipOrder",
@@ -2360,6 +2403,7 @@ function loadStorage() {
       migrateBible();
       store.serviceName = latest.serviceName || "";
       store.worshipBtnName = latest.worshipBtnName || "";
+      store.openDate = latest.openDate || "";
       store.sermonTitle = latest.sermonTitle || "";
       store.preacher = latest.preacher || "";
       store.summary = latest.summary || "";
@@ -2369,7 +2413,7 @@ function loadStorage() {
       store.fridayNotice = latest.fridayNotice || "";
       store.youtubeLink = latest.youtubeLink || "";
       store.musicSheets = latest.musicSheets ? [...latest.musicSheets] : [];
-      const keysToSync = ["worshipBtnName", "serviceName", "worshipOrder", "serviceInfo", "bulletinDate", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "churchNews", "fridayLink", "fridayNotice", "youtubeLink", "musicSheets"];
+      const keysToSync = ["openDate", "worshipBtnName", "serviceName", "worshipOrder", "serviceInfo", "bulletinDate", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "churchNews", "fridayLink", "fridayNotice", "youtubeLink", "musicSheets"];
       keysToSync.forEach((k) => {
         try {
           if (typeof store[k] === "object") bulletinStorage.setItem("dasibon_" + k, JSON.stringify(store[k]));
@@ -2652,7 +2696,9 @@ function updateViews() {
   if (window.fillHandoutBreak) window.fillHandoutBreak();
   const nagBanner = document.getElementById("historyViewNagBanner");
   if (nagBanner) {
-    const tdate = window.__todayBulletinDate, bd = parseDateSafe(store.bulletinDate);
+    renderOpenInfo();
+    renderImportStart();
+    const tdate = window.__todayBulletinDate && pickTodayDate(store.bulletinHistory.filter((h) => h.date !== store.bulletinDate).concat({ date: store.bulletinDate, openDate: store.openDate })), bd = parseDateSafe(store.bulletinDate);
     const isDraftAhead = !isHistoryView && isAdminMode && !!tdate && bd > /* @__PURE__ */ new Date() && parseDateSafe(tdate) < bd;
     nagBanner.style.display = isHistoryView || isDraftAhead ? "block" : "none";
     const nb0 = document.getElementById("historyNagBtn");
@@ -2809,6 +2855,9 @@ function changeBulletinDate(v) {
   else if (prev && (prev.serviceName || "") === (store.serviceName || "")) store.serviceName = "";
   if (next && next.worshipBtnName) store.worshipBtnName = next.worshipBtnName;
   else if (prev && (prev.worshipBtnName || "") === (store.worshipBtnName || "")) store.worshipBtnName = "";
+  if (next && next.openDate) store.openDate = next.openDate;
+  else if (prev && (prev.openDate || "") === (store.openDate || "") || store.openDate > v) store.openDate = "";
+  saveToStorage("openDate");
   saveToStorage("worshipBtnName");
   document.getElementById("input-worshipBtnName").value = store.worshipBtnName || "";
   saveToStorage("serviceName");
@@ -2859,6 +2908,7 @@ function selectPastBulletin(id) {
   store.bibleHeading = found.bibleHeading;
   store.serviceName = found.serviceName || "";
   store.worshipBtnName = found.worshipBtnName || "";
+  store.openDate = found.openDate || "";
   document.getElementById("input-worshipBtnName").value = store.worshipBtnName;
   document.getElementById("input-serviceName").value = store.serviceName;
   store.sermonTitle = found.sermonTitle || "";
@@ -3028,7 +3078,7 @@ function downloadDeploymentFile() {
     serviceInfo: store.serviceInfo,
     biblePassage: store.biblePassage,
     bibleHeading: store.bibleHeading,
-    serviceName: store.serviceName || "", worshipBtnName: store.worshipBtnName || "",
+    serviceName: store.serviceName || "", worshipBtnName: store.worshipBtnName || "", openDate: store.openDate || "",
     sermonTitle: store.sermonTitle,
     preacher: store.preacher,
     summary: store.summary,
@@ -3075,6 +3125,7 @@ function createNewBulletin() {
   store.bulletinDate = "";
   store.serviceName = "";
   store.worshipBtnName = "";
+  store.openDate = "";
   store.biblePassage = "";
   store.bibleHeading = "";
   store.sermonTitle = "";
@@ -3088,7 +3139,7 @@ function createNewBulletin() {
   store.dosirakLink = store.dosirakLink;
   store.shortsLink = store.shortsLink;
   store.musicSheets = [];
-  const keysToReset = ["worshipBtnName", 
+  const keysToReset = ["openDate", "worshipBtnName", 
     "serviceName",
     "worshipOrder",
     "bulletinDate",
@@ -3228,6 +3279,25 @@ function openLiveLink(key) {
   const targetUrl = url.startsWith("http") ? url.trim() : "https://" + url.trim();
   window.open(targetUrl, "_blank");
 }
+// 교회 내용이 아직 비어 있는 기본 파일에서만 보이는 안내
+function renderImportStart() {
+  const box = document.getElementById("importStart");
+  if (!box) return;
+  const h = store.bulletinHistory || [], untouched = String(store.churchName || "").trim() === "우리교회" && h.every((x) => x.date === "2026-11-23");
+  let off = false;
+  try { off = localStorage.getItem("dasibon_importStartOff") === "1"; } catch (e) {}
+  box.style.display = untouched && !off ? "block" : "none";
+  document.getElementById("importStartText").innerHTML = isAdminMode ? "백업해 둔 <b>index.html</b>을 고르면 교회 이름, 비밀번호, 로고, 지난 주보, 악보, 설정을 그대로 옮겨 옵니다." : "예전 주보 파일을 불러오면 쓰던 내용을 그대로 옮길 수 있습니다. 먼저 관리자 비밀번호를 넣어 주세요. 처음 비밀번호는 <b>admin1234</b>입니다.";
+  document.getElementById("importStartBtn").textContent = isAdminMode ? "예전 index.html 고르기" : "예전 주보 불러오기";
+}
+function startImport() {
+  if (isAdminMode) document.getElementById("input-importOld").click();
+  else toggleAdmin();
+}
+function hideImportStart() {
+  try { localStorage.setItem("dasibon_importStartOff", "1"); } catch (e) {}
+  document.getElementById("importStart").style.display = "none";
+}
 function toggleAdmin() {
   if (!isAdminMode && !window.__adminChecked) {
     Promise.resolve(window.publishEnsureAdmin ? window.publishEnsureAdmin() : "password").then((ok) => {
@@ -3259,6 +3329,7 @@ function toggleAdmin() {
   renderCellRequestList();
   renderBulletinHistoryList();
   renderSpecialRecord();
+  renderImportStart();
 }
 function saveCurrentToHistory() {
   const now = /* @__PURE__ */ new Date();
@@ -3275,7 +3346,7 @@ function saveCurrentToHistory() {
     serviceInfo: store.serviceInfo,
     biblePassage: store.biblePassage,
     bibleHeading: store.bibleHeading,
-    serviceName: store.serviceName || "", worshipBtnName: store.worshipBtnName || "",
+    serviceName: store.serviceName || "", worshipBtnName: store.worshipBtnName || "", openDate: store.openDate || "",
     sermonTitle: store.sermonTitle,
     preacher: store.preacher,
     summary: store.summary,
@@ -4907,7 +4978,7 @@ function adjustTextSize(amount) {
   var TOKEN_PREFIX = "drive:", PUB_KEY = "dasibon_published", AUTH_KEY = "dasibon_pubAuth", IDMAP_KEY = "dasibon_sheetIds";
   var PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" rx="18" fill="#F4F1EA"/><text x="300" y="390" font-family="sans-serif" font-size="30" fill="#8A8FB0" text-anchor="middle">\uC545\uBCF4\uB97C \uBD88\uB7EC\uC624\uB294 \uC911\u2026</text><text x="300" y="440" font-family="sans-serif" font-size="22" fill="#A9AEC8" text-anchor="middle">\uC778\uD130\uB137\uC5D0 \uC5F0\uACB0\uB418\uBA74 \uBCF4\uC785\uB2C8\uB2E4</text></svg>');
   // 게시로 바뀌는 항목 (교회 로고·구글 연동 주소처럼 설정에 가까운 값은 배포 파일로만 바꿉니다)
-  var PUBLISH_KEYS = ["worshipBtnName", "serviceName", "weekdayNames", "worshipOrder", "serviceInfo", "churchNews", "bulletinDate", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "musicSheets", "bulletinHistory",
+  var PUBLISH_KEYS = ["openLead", "openDate", "worshipBtnName", "serviceName", "weekdayNames", "worshipOrder", "serviceInfo", "churchNews", "bulletinDate", "biblePassage", "bibleHeading", "sermonTitle", "preacher", "summary", "questions", "musicSheets", "bulletinHistory",
     "youtubeLink", "dosirakLink", "shortsLink", "fridayLink", "fridayNotice", "badgeEnabled", "mokjangs", "specialRecord", "uiSkin", "seasonMode", "seasonTagline", "seasonTaglineMode",
     "handoutAccent", "handoutBreak", "handoutOrder", "handoutSize", "readingEnabled", "readingStart", "receiptEnabled", "showWorship", "showFriday", "showDosirak", "showShorts",
     "extra1Name", "extra1Sub", "extra1Link", "extra1Show", "extra2Name", "extra2Sub", "extra2Link", "extra2Show", "extra3Name", "extra3Sub", "extra3Link", "extra3Show",
@@ -5040,6 +5111,7 @@ function adjustTextSize(amount) {
       var names = {};
       (store.bulletinHistory || []).forEach(function (h) { if (h.serviceName) names[h.date] = h.serviceName; });
       (p.content.bulletinHistory || []).forEach(function (h) { if (h.serviceName === undefined && names[h.date]) h.serviceName = names[h.date]; });
+      if (p.content.openDate === undefined) p.content.openDate = "";
       if (p.content.worshipBtnName === undefined) {
         var btns = {};
         (store.bulletinHistory || []).forEach(function (h) { if (h.worshipBtnName) btns[h.date] = h.worshipBtnName; });
@@ -5227,7 +5299,7 @@ function adjustTextSize(amount) {
     store.bulletinHistory.unshift({
       id: old ? old.id : Date.now(), date: dateStr,
       worshipOrder: store.worshipOrder, serviceInfo: store.serviceInfo, biblePassage: store.biblePassage, bibleHeading: store.bibleHeading,
-      serviceName: store.serviceName || "", worshipBtnName: store.worshipBtnName || "",
+      serviceName: store.serviceName || "", worshipBtnName: store.worshipBtnName || "", openDate: store.openDate || "",
       sermonTitle: store.sermonTitle, preacher: store.preacher, summary: store.summary, questions: store.questions, churchNews: store.churchNews,
       fridayLink: store.fridayLink || "", fridayNotice: store.fridayNotice || "", youtubeLink: store.youtubeLink || "",
       dosirakLink: store.dosirakLink || "", shortsLink: store.shortsLink || "", musicSheets: (store.musicSheets || []).slice()
