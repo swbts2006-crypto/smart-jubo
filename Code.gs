@@ -294,10 +294,31 @@ function pubCacheGet_(key) {
 
 /* ---------- 폴더 ---------- */
 function pubFolder_(propName, name, parent) {
-  var p = pubProps_(), id = p.getProperty(propName), f = null;
-  if (id) { try { f = DriveApp.getFolderById(id); if (f.isTrashed()) f = null; } catch (err) { f = null; } }
-  if (!f) { f = parent ? parent.createFolder(name) : DriveApp.createFolder(name); p.setProperty(propName, f.getId()); }
-  return f;
+  var p = pubProps_(), f = pubOpenFolder_(p.getProperty(propName));
+  if (f) return f;
+  // 동시에 온 요청이 폴더를 여러 개 만들지 않도록 한 번에 하나씩 처리
+  var lock = LockService.getScriptLock(), mine = !lock.hasLock();
+  if (mine) lock.waitLock(20000);
+  try {
+    Utilities.sleep(500);
+    f = pubOpenFolder_(p.getProperty(propName));
+    if (f) return f;
+    // 같은 이름의 폴더가 있으면 가장 먼저 만든 것을 다시 씁니다
+    var it = (parent || DriveApp.getRootFolder()).getFoldersByName(name), best = null;
+    while (it.hasNext()) {
+      var c = it.next();
+      if (!c.isTrashed() && (!best || c.getDateCreated() < best.getDateCreated())) best = c;
+    }
+    f = best || (parent ? parent.createFolder(name) : DriveApp.createFolder(name));
+    p.setProperty(propName, f.getId());
+    return f;
+  } finally {
+    if (mine) lock.releaseLock();
+  }
+}
+function pubOpenFolder_(id) {
+  if (!id) return null;
+  try { var f = DriveApp.getFolderById(id); return f.isTrashed() ? null : f; } catch (err) { return null; }
 }
 function pubMainFolder_() { return pubFolder_('PUBLISH_FOLDER_ID', PUBLISH_CONFIG.FOLDER_NAME, null); }
 function pubSheetsFolder_() { return pubFolder_('SHEETS_FOLDER_ID', PUBLISH_CONFIG.SHEETS_FOLDER_NAME, pubMainFolder_()); }
