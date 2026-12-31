@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-pwa-build="20261226-base-21" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="church-config">/* ===== 교회 설정 (교회마다 바뀌는 값은 여기 한곳에) =====
+<html data-pwa-build="20261231-base-22" data-skin="a" data-bulletin-release="1797586260549" lang="ko" data-bulletin-starting="home"><head><meta charset="UTF-8"><script id="legacy-polyfills">(function(){var E=window.Element&&Element.prototype;if(E&&!E.replaceChildren){var f=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};E.replaceChildren=f;if(window.DocumentFragment)DocumentFragment.prototype.replaceChildren=f;}if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;})();</script><script id="church-config">/* ===== 교회 설정 (교회마다 바뀌는 값은 여기 한곳에) =====
  * scriptUrl : 구글 Apps Script 웹앱 주소. 관리자 화면 '구글 연동 주소'에 값이 있으면 그 값을 먼저 씁니다.
  * publish   : 게시 기능 설정
  *   enabled           게시본 받기/게시 버튼 사용 (false면 예전처럼 배포 파일만 사용)
@@ -1282,7 +1282,7 @@ html:not(.rd-on) .home-toggle-grid #rdHomeCard::after{content:"비공개"!import
 <div class="card admin-only adm-dep" id="adminDeployCard">
                 <div class="card-header" style="color: var(--primary-navy);"><i class="fa-solid fa-screwdriver-wrench"></i> 배포 · 새 주보</div>
                 <p class="adm-dep-p"><b>① 배포 파일 받기</b> → 받은 파일을 서버에 올리면 성도님들 화면이 바뀝니다.<br><b>② 새 주보 만들기</b> → 다음 주 작성을 위해 입력창을 비웁니다. (지난 내용은 보관됩니다)</p>
-                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261226-base-21 · 배포 1795244791029 · 화면 폭 390px</p>
+                <p id="buildStamp" style="font-size:11px; color:var(--text-muted); margin:-4px 0 10px;">주보 버전 20261231-base-22 · 배포 1795244791029 · 화면 폭 390px</p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <button onclick="downloadDeploymentFile()" class="action-btn btn-primary" style="background: var(--primary-navy); display: flex; align-items: center; justify-content: center; gap: 8px;">
                         <i class="fa-solid fa-cloud-arrow-down"></i> 배포 파일 받기 (index.html)
@@ -2749,7 +2749,7 @@ function updateViews() {
       worshipCard.style.display = "block";
     } else {
       const currentDay2 = (/* @__PURE__ */ new Date()).getDay();
-      if (currentDay2 >= 1 && currentDay2 <= 4) {
+      if (currentDay2 >= 1 && currentDay2 <= 4 && dayNum(parseDateSafe(store.bulletinDate)) < dayNum(/* @__PURE__ */ new Date())) {
         worshipCard.style.display = "none";
       } else {
         worshipCard.style.display = "block";
